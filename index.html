@@ -1,592 +1,935 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f766e">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amar AI</title>
 <style>
-:root{--bg:#f6f7f6;--card:#fff;--text:#1c2422;--muted:#5f6c68;--line:#dde3e0;--main:#0f766e;--user:#d9efeb}
-@media(prefers-color-scheme:dark){:root{--bg:#121716;--card:#1c2321;--text:#e8eeec;--muted:#97a5a0;--line:#2e3835;--main:#23857a;--user:#1f4540}}
+:root{--bg:#060a11;--pane:#0b121c;--line:#1a2c40;--tx:#d7e6f5;--dim:#7d97b0;--ac:#38d6ff;--ac2:#0d3445;--bad:#ff7b7b}
 *{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;height:100vh;height:100dvh;display:flex;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,"Noto Sans","Noto Sans Bengali",sans-serif}
-button,.btn,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
-.primary{background:var(--main);border-color:var(--main);color:#fff}
-aside{width:250px;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--card);border-right:1px solid var(--line)}
-#chats{flex:1;overflow-y:auto}
-.item{display:flex;border-radius:10px}
-.item.on{background:var(--user)}
-.item button{border:0;background:transparent}
-.item .open{flex:1;min-width:0;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .del{color:var(--muted)}
-section{flex:1;min-width:0;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
-header h1{flex:1;min-width:0;margin:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#menuBtn{display:none}
-#chat{flex:1;overflow-y:auto;padding:16px}
-#list{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.msg{padding:10px 14px;border-radius:14px;overflow-wrap:anywhere;max-width:94%}
-.user{align-self:flex-end;background:var(--user);white-space:pre-wrap}
-.model{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
-.msg p{margin:0 0 10px}
-.msg h3{font-size:17px;margin:14px 0 6px}
-.msg hr{border:0;border-top:1px solid var(--line);margin:12px 0}
-.msg a{color:var(--main)}
-.list{margin:0 0 10px}
-.li{display:flex;gap:8px}
-.li div{min-width:0;flex:1}
-.scroll{overflow-x:auto;margin:0 0 10px}
-table{border-collapse:collapse;font-size:15px}
-th,td{border:1px solid var(--line);padding:6px 10px;text-align:start;vertical-align:top}
-.code{position:relative;margin:0 0 10px}
-.code .copy{position:absolute;top:6px;right:6px;font-size:13px;padding:2px 8px}
-pre{margin:0;overflow-x:auto;background:#111816;color:#e8eeec;padding:40px 12px 12px;border-radius:10px;font-size:14px}
-code{font-family:ui-monospace,monospace}
-.meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.meta button{font-size:13px;padding:2px 8px}
-.empty{color:var(--muted);text-align:center;margin:40px 10px}
-.error{align-self:center;color:#b3261e;background:#fdecea;padding:10px 14px;border-radius:10px;overflow-wrap:anywhere}
-footer{background:var(--card);border-top:1px solid var(--line);padding:10px}
-.row{max-width:780px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
-.note{max-width:780px;margin:0 auto 8px;font-size:14px;color:var(--muted)}
-textarea,input[type=text],input[type=password]{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-#box{flex:1;min-width:0;resize:none;max-height:160px}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);width:min(460px,92vw)}
-dialog label{display:block;margin:12px 0 4px}
-dialog input,dialog textarea,dialog select{width:100%}
-dialog p{font-size:14px;color:var(--muted)}
-#shade{display:none}
-@media(max-width:760px){
-  #menuBtn{display:block}
-  aside{position:fixed;inset:0 auto 0 0;z-index:2;visibility:hidden;transform:translateX(-100%);transition:transform .2s}
-  body.menu aside{visibility:visible;transform:none}
-  body.menu #shade{display:block;position:fixed;inset:0;z-index:1;background:#0008}
-  .row{flex-wrap:wrap}
-  #box{flex-basis:100%;order:-1}
-  #sendBtn{margin-left:auto}
+html,body{height:100%;margin:0}
+body{display:flex;overflow:hidden;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button:hover{border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+select{background:var(--pane);border:1px solid var(--line);border-radius:8px}
+.pri{background:var(--ac);border-color:var(--ac);color:#03212c;font-weight:600}
+.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+.x{border:0;color:var(--dim);padding:2px 8px}
+.sp{flex:1}
+.mob{display:none}
+#side{width:230px;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--pane);border-right:1px solid var(--line)}
+#chats{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.chat{display:flex;border-radius:8px}
+.chat.sel{background:var(--ac2)}
+.chat button{border:0;padding:8px}
+.ct{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+header button,header select{padding:6px 10px;font-size:13px}
+#appName{font-weight:600;letter-spacing:.04em}
+#status{font:11px ui-monospace,Consolas,monospace;color:var(--ac);letter-spacing:.08em;text-transform:uppercase}
+.orb{position:relative;width:38px;height:38px;flex:none;border:0;padding:0;border-radius:50%;background:none}
+.orb i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--ac);border-bottom-color:var(--ac);opacity:.8;animation:spin 6s linear infinite}
+.orb i+i{inset:6px;border-color:transparent;border-left-color:var(--ac);border-right-color:var(--ac);opacity:.5;animation-duration:4s;animation-direction:reverse}
+.orb b{position:absolute;inset:13px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px var(--ac)}
+.orb.big{width:110px;height:110px;margin:0 auto 18px}
+.orb.big i+i{inset:16px}
+.orb.big b{inset:40px}
+body[data-state=thinking] .orb i{animation-duration:1s}
+body[data-state=listening] .orb b{background:#7dffb0;box-shadow:0 0 16px #7dffb0;animation:pulse .8s ease-in-out infinite}
+body[data-state=speaking] .orb b{animation:pulse .45s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.orb i,.orb b{animation:none!important}}
+#alerts:empty,#files:empty{display:none}
+#alerts{padding:8px 14px 0}
+.alert{display:flex;align-items:center;gap:8px;border:1px solid var(--ac);background:var(--ac2);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.alert span{flex:1}
+.alert button{padding:4px 10px;font-size:13px}
+#msgs{flex:1;overflow:auto;padding:18px max(14px,calc(50% - 400px))}
+.m{display:flex;margin-bottom:14px}
+.m.u{justify-content:flex-end}
+.w{max-width:88%}
+.b{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--pane);overflow-wrap:anywhere}
+.m.u .b{max-width:88%;background:var(--ac2);border-color:#1d5f7a;white-space:pre-wrap}
+.b.err{border-color:var(--bad);color:var(--bad)}
+.b.dim{color:var(--dim)}
+.b pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto}
+.b code{font:13px ui-monospace,Consolas,monospace}
+.b ul,.b ol{margin:4px 0;padding-left:22px}
+.b h4{margin:8px 0 2px}
+.b a{color:var(--ac)}
+.gap{height:8px}
+.tool,.src{font:12px ui-monospace,Consolas,monospace;color:var(--dim);margin-top:6px}
+.src a{margin-right:10px}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:6px 6px 0 0}
+.empty{text-align:center;margin-top:8vh}
+.hi{font-size:22px;font-weight:500}
+.sub{color:var(--dim);margin:4px 0 18px}
+#files{padding:6px max(12px,calc(50% - 400px)) 0}
+#quick{display:flex;gap:6px;overflow-x:auto;padding:8px max(12px,calc(50% - 400px)) 0}
+#quick button{flex:none;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap}
+footer{display:flex;gap:8px;align-items:flex-end;padding:8px max(12px,calc(50% - 400px)) 14px}
+#inp{flex:1;min-width:0;resize:none;max-height:160px;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#panel{width:290px;flex:none;display:none;overflow:auto;padding:12px;background:var(--pane);border-left:1px solid var(--line)}
+body.p-open #panel{display:block}
+#panel h4{margin:14px 0 6px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+#panel h4:first-child{margin-top:0}
+#taskInp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:6px}
+.row{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row input{margin-top:5px}
+.rt{flex:1;min-width:0;overflow-wrap:anywhere}
+.rt small{display:block;color:var(--dim)}
+.row.done .rt{text-decoration:line-through;color:var(--dim)}
+.row.over small{color:var(--bad)}
+.none,.note{color:var(--dim);font-size:13px;margin:0}
+.ov{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;background:rgba(2,6,12,.82)}
+.ov[hidden]{display:none}
+.card{display:grid;gap:10px;width:min(560px,100%);padding:18px;background:var(--pane);border:1px solid var(--line);border-radius:14px}
+.card h3{margin:0}
+.card label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+.card input:not([type=checkbox]),.card select,.card textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--tx)}
+.card .chk{display:flex;align-items:center;gap:8px;color:var(--tx)}
+#camV{width:100%;max-height:60vh;border-radius:10px;background:#000}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:10;max-width:90vw;padding:8px 14px;background:#12202e;border:1px solid var(--ac);border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (max-width:860px){
+  .mob{display:inline-block}
+  .two{grid-template-columns:1fr}
+  #side{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%);transition:transform .2s}
+  body.s-open #side{transform:none}
+  #panel{position:fixed;inset:0 0 0 auto;z-index:5;width:min(320px,90vw)}
 }
 </style>
 </head>
-<body>
-<aside>
-  <button class="primary" id="newBtn">New chat</button>
+<body data-state="idle">
+
+<aside id="side">
+  <button class="pri" id="newBtn">New chat</button>
   <div id="chats"></div>
   <button id="setBtn">Settings</button>
 </aside>
-<div id="shade"></div>
 
-<section>
+<main>
   <header>
-    <button id="menuBtn">Menu</button>
-    <h1 id="title">Amar AI</h1>
-    <select id="mode" aria-label="Mode">
-      <option value="smart">Smart</option>
-      <option value="fast">Fast</option>
-    </select>
+    <button id="menuBtn" class="mob" aria-label="Chats">☰</button>
+    <button class="orb" id="orb" aria-label="Stop speaking"><i></i><i></i><b></b></button>
+    <div><div id="appName">Amar AI</div><div id="status">Online</div></div>
+    <span class="sp"></span>
+    <button id="briefBtn">Brief me</button>
+    <button id="focusBtn">Focus</button>
+    <button id="speakBtn">Speak</button>
+    <button id="wakeBtn">Wake word</button>
+    <select id="model" aria-label="Model"><option value="smart">Smart</option><option value="fast">Fast</option></select>
+    <button id="panelBtn">Board</button>
   </header>
-  <main id="chat"><div id="list"></div></main>
+  <div id="alerts"></div>
+  <div id="msgs"></div>
+  <div id="files"></div>
+  <div id="quick"></div>
   <footer>
-    <div class="note" id="fileNote" hidden><span id="fileNames"></span> <button id="fileDel">Remove</button></div>
-    <div class="row">
-      <label class="btn" for="fileInput">File</label>
-      <input type="file" id="fileInput" accept="image/*,application/pdf" multiple hidden>
-      <button id="micBtn">Voice</button>
-      <textarea id="box" rows="1" dir="auto" placeholder="Ask anything, in any language" aria-label="Message"></textarea>
-      <button class="primary" id="sendBtn">Send</button>
-    </div>
+    <input type="file" id="fileInp" multiple hidden accept="image/*,application/pdf,text/*,.md,.csv,.json">
+    <input type="file" id="capInp" hidden accept="image/*" capture="environment">
+    <button id="fileBtn">File</button>
+    <button id="camBtn">Camera</button>
+    <button id="micBtn">Mic</button>
+    <textarea id="inp" rows="1" placeholder="Ask anything, in any language" aria-label="Message"></textarea>
+    <button class="pri" id="sendBtn">Send</button>
   </footer>
-</section>
+</main>
 
-<dialog id="settings">
-  <h2 style="margin:0">Settings</h2>
-  <label for="nameInput">App name</label>
-  <input type="text" id="nameInput" maxlength="30">
-  <label for="langInput">Reply language</label>
-  <input type="text" id="langInput" list="langs" maxlength="40" placeholder="Auto: same language I write in">
-  <datalist id="langs">
-    <option value="English"><option value="Bangla"><option value="Banglish"><option value="Hindi"><option value="Hinglish">
-    <option value="Urdu"><option value="Arabic"><option value="Spanish"><option value="French"><option value="German">
-    <option value="Portuguese"><option value="Russian"><option value="Turkish"><option value="Indonesian">
-    <option value="Chinese"><option value="Japanese"><option value="Korean">
-  </datalist>
-  <label for="voiceInput">Voice typing language</label>
-  <select id="voiceInput">
-    <option value="bn-BD">Bangla</option>
-    <option value="en-US">English</option>
-    <option value="hi-IN">Hindi</option>
-    <option value="ur-PK">Urdu</option>
-    <option value="ar-SA">Arabic</option>
-    <option value="es-ES">Spanish</option>
-    <option value="fr-FR">French</option>
-    <option value="de-DE">German</option>
-    <option value="pt-BR">Portuguese</option>
-    <option value="ru-RU">Russian</option>
-    <option value="tr-TR">Turkish</option>
-    <option value="id-ID">Indonesian</option>
-    <option value="zh-CN">Chinese</option>
-    <option value="ja-JP">Japanese</option>
-    <option value="ko-KR">Korean</option>
-  </select>
-  <label for="aboutInput">About you (the AI will remember this)</label>
-  <textarea id="aboutInput" rows="3" dir="auto" maxlength="1500" placeholder="Example: I am a student. Explain things simply."></textarea>
-  <label for="keyInput">Gemini API key</label>
-  <input type="password" id="keyInput" autocomplete="off">
-  <p>Your key and chats are saved only in this browser.</p>
-  <button class="primary" id="saveBtn">Save</button>
-  <button id="closeBtn">Close</button>
-</dialog>
+<aside id="panel">
+  <h4>Tasks</h4>
+  <input id="taskInp" placeholder="Add a task, press Enter" aria-label="Add a task">
+  <div id="taskList"></div>
+  <h4>Habits today</h4><div id="habitList"></div>
+  <h4>Reminders</h4><div id="remList"></div>
+  <h4>Money this month</h4><div id="moneyList"></div>
+  <h4>Notes</h4><div id="noteList"></div>
+  <h4>Memory</h4><div id="memList"></div>
+</aside>
+
+<div id="modal" class="ov" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Settings">
+    <h3>Settings</h3>
+    <div class="two">
+      <label>Assistant name<input id="s_name"></label>
+      <label>How it addresses you<input id="s_call" placeholder="Sir, Boss, or your name"></label>
+    </div>
+    <div class="two">
+      <label>Reply language<select id="s_replyLang"></select></label>
+      <label>Voice language (mic and speech)<select id="s_voiceLang"></select></label>
+    </div>
+    <div class="two">
+      <label>Your city (for weather)<input id="s_city" placeholder="Dhaka"></label>
+      <label>Currency<input id="s_currency" placeholder="Tk"></label>
+    </div>
+    <div class="two">
+      <label>News topics for the briefing<input id="s_newsTopics" placeholder="technology, Bangladesh, cricket"></label>
+      <label>Wake words, comma separated<input id="s_wakeWords"></label>
+    </div>
+    <label>About you (work, routine, goals)<textarea id="s_about" rows="3"></textarea></label>
+    <label class="chk"><input type="checkbox" id="s_speak"> Speak replies aloud</label>
+    <label class="chk"><input type="checkbox" id="s_wake"> Hands-free: keep listening for the wake word</label>
+    <label class="chk"><input type="checkbox" id="s_autoBrief"> Morning briefing and evening review prompts</label>
+    <label>Gemini API key<input id="s_key" type="password" autocomplete="off"></label>
+    <div class="two">
+      <label>Smart model<input id="s_smart"></label>
+      <label>Fast model<input id="s_fast"></label>
+    </div>
+    <div class="acts">
+      <button id="permBtn">Grant mic, camera, alerts</button>
+      <button id="detectBtn">Find models</button>
+      <button id="exportBtn">Export backup</button>
+      <button id="importBtn">Import backup</button>
+      <input type="file" id="importInp" accept="application/json,.json" hidden>
+    </div>
+    <p class="note">Your key, chats, tasks, notes and memory are saved only in this browser.</p>
+    <div class="acts"><button class="pri" id="saveBtn">Save</button><button id="closeBtn">Close</button></div>
+  </div>
+</div>
+
+<div id="cam" class="ov" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Camera">
+    <video id="camV" autoplay playsinline muted></video>
+    <div class="acts"><button class="pri" id="camShot">Capture</button><button id="camFlip">Flip camera</button><button id="camClose">Close</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const API = "https://generativelanguage.googleapis.com/v1beta/models/";
-const ORDER = {
-  smart: ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
-  fast: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
-};
-const el = id => document.getElementById(id);
-const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
-};
-const blank = () => ({ id: Date.now(), messages: [] });
+const KEY='amar_ai_v2',API='https://generativelanguage.googleapis.com/v1beta';
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+const pad=n=>String(n).padStart(2,'0');
+const fmtLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dayStr=d=>fmtLocal(d).slice(0,10);
+const today=()=>dayStr(new Date());
+const dueMs=t=>new Date(t.due.length>10?t.due:t.due+'T23:59').getTime();
+const fmtWhen=s=>s.length>10?new Date(s).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):new Date(s+'T00:00').toLocaleDateString([],{month:'short',day:'numeric'});
 
-let apiKey = store.get("ai_key", "");
-let appName = store.get("ai_name", "Amar AI");
-let lang = store.get("ai_lang", "");
-let voice = store.get("ai_voice", "bn-BD");
-let about = store.get("ai_about", "");
-let mode = store.get("ai_mode", "smart");
-if (/^auto$/i.test(lang)) lang = "";
-let chats = store.get("ai_chats", null);
-if (!Array.isArray(chats)) {
-  const old = store.get("ai_chat", []);
-  chats = Array.isArray(old) && old.length ? [{ id: 1, messages: old }] : [];
-}
-let cur = chats[0] || blank();
-let attached = [];
-let busy = false, stopped = false, active = null, rec = null;
-const resting = {};
+const DEF={name:'Amar AI',call:'Sir',replyLang:'auto',voiceLang:'bn-BD',city:'',currency:'Tk',newsTopics:'',about:'',wakeWords:'jarvis, জার্ভিস, জারভিস',speak:true,wake:false,autoBrief:true,key:'',smart:'gemini-3.8-flash',fast:'gemini-3.5-flash-lite',model:'smart'};
+const FIELDS=['name','call','replyLang','voiceLang','city','currency','newsTopics','about','wakeWords','key','smart','fast'],CHECKS=['speak','wake','autoBrief'];
+const RLANGS=['auto|Same as my message','Bangla','Banglish|Banglish (Bangla in English letters)','English','Hindi','Urdu','Arabic','Spanish','French','German','Portuguese','Russian','Turkish','Indonesian','Chinese','Japanese','Korean'];
+const VLANGS=['bn-BD|Bangla','en-US|English (US)','en-GB|English (UK)','en-IN|English (India)','hi-IN|Hindi','ur-PK|Urdu','ar-SA|Arabic','es-ES|Spanish','fr-FR|French','de-DE|German','pt-BR|Portuguese','ru-RU|Russian','tr-TR|Turkish','id-ID|Indonesian','zh-CN|Chinese','ja-JP|Japanese','ko-KR|Korean'];
+const REVIEW='Run my evening review. Using what you can see (tasks done today, open and overdue tasks, habits, focus minutes, spending today), tell me in a few lines what went well, what slipped, and the top three things for tomorrow in order. Then ask me one question about how the day went, and save anything important I say as a note.';
+const QUICK=[
+  ['Plan my day','Plan the rest of my day from now using my open tasks, habits, reminders and what you know of my routine. Give time blocks, and tell me what to drop or move if it does not fit.'],
+  ['What now?','Given my tasks, deadlines, habits and the time right now, what is the single best thing for me to do next, and why? Be decisive.'],
+  ['Review my day',REVIEW],
+  ['Quiz me','Start study mode as a quiz. Use the file I attached; if there is none, use my recent notes or ask me for the topic. Ask one question at a time.',true],
+  ['Flashcards','Start study mode as flashcards. Use the file I attached; if there is none, use my recent notes or ask me for the topic. Make 10 cards on the most important points.',true]
+];
+const LABEL={remember:'memory saved',forget:'memory removed',add_task:'task added',complete_task:'task done',delete_task:'task deleted',set_reminder:'reminder set',cancel_reminder:'reminder cancelled',get_weather:'weather checked',web_search:'web searched',add_habit:'habit added',check_habit:'habit updated',delete_habit:'habit removed',save_note:'note saved',search_notes:'notes searched',delete_note:'note deleted',log_money:'money logged',money_summary:'money summed',delete_money:'entry deleted',start_focus:'focus started',stop_focus:'focus stopped'};
 
-/* ---------- text formatting ---------- */
-const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let S={settings:{...DEF},chats:[],cur:'',memory:[],tasks:[],reminders:[],habits:[],notes:[],money:[],focus:null,focusDays:{},lastBrief:'',nudgeDay:'',reviewDay:'',seq:1};
+let busy=false,lastErr='',liveText='',pending=[],turnSources=[],toastT=0;
+let rec=null,recOn=false,recDelay=400,awaiting=0,speaking=false,speakGen=0,camStream=null,camFace='environment';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const nid=p=>p+(S.seq++);
 
-function inline(s) {
-  const codes = [];
-  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0001" + (codes.length - 1) + "\u0001"; });
-  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-       .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-       .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
-  return s.replace(/\u0001(\d+)\u0001/g, (_, i) => "<code>" + codes[i] + "</code>");
-}
-
-function md(text) {
-  const lines = esc(text).replace(/\r/g, "").split("\n");
-  const isFence = l => /^\s*`{3}/.test(l);
-  const isList = l => /^\s*([-*•]|\d+[.)])\s+/.test(l);
-  const isRow = l => /^\s*\|.*\|\s*$/.test(l);
-  const isHead = l => /^#{1,6}\s+\S/.test(l);
-  const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim()));
-  let out = "", i = 0;
-  while (i < lines.length) {
-    const l = lines[i];
-    if (!l.trim()) { i++; continue; }
-    if (isFence(l)) {
-      const code = [];
-      i++;
-      while (i < lines.length && !isFence(lines[i])) code.push(lines[i++]);
-      i++;
-      out += '<div class="code"><button type="button" class="copy">Copy</button><pre><code>' + code.join("\n") + "</code></pre></div>";
-    } else if (isRow(l) && /^[\s|:-]*-[\s|:-]*$/.test(lines[i + 1] || "")) {
-      out += '<div class="scroll"><table dir="auto"><tr>' + cells(l).map(c => '<th dir="auto">' + c + "</th>").join("") + "</tr>";
-      i += 2;
-      while (i < lines.length && isRow(lines[i])) {
-        out += "<tr>" + cells(lines[i++]).map(c => '<td dir="auto">' + c + "</td>").join("") + "</tr>";
-      }
-      out += "</table></div>";
-    } else if (isHead(l)) {
-      out += '<h3 dir="auto">' + inline(l.replace(/^#+\s+/, "")) + "</h3>";
-      i++;
-    } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) {
-      out += "<hr>";
-      i++;
-    } else if (isList(l)) {
-      out += '<div class="list">';
-      while (i < lines.length && isList(lines[i])) {
-        const p = lines[i++].match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/);
-        const pad = Math.min(3, Math.floor(p[1].length / 2)) * 18;
-        out += '<div class="li" dir="auto" style="margin-inline-start:' + pad + 'px"><span>' + (/\d/.test(p[2]) ? p[2] : "•") + "</span><div>" + inline(p[3]) + "</div></div>";
-      }
-      out += "</div>";
-    } else {
-      const para = [inline(lines[i++])];
-      while (i < lines.length && lines[i].trim() && !isList(lines[i]) && !isFence(lines[i]) && !isHead(lines[i]) && !isRow(lines[i])) {
-        para.push(inline(lines[i++]));
-      }
-      out += '<p dir="auto">' + para.join("<br>") + "</p>";
-    }
-  }
-  return out;
-}
-
-/* ---------- screen ---------- */
-const textOf = m => m.parts.find(p => p.text)?.text || "";
-const scrollDown = () => { el("chat").scrollTop = el("chat").scrollHeight; };
-
-function addDiv(cls, text) {
-  const d = document.createElement("div");
-  d.className = cls;
-  d.dir = "auto";
-  d.textContent = text;
-  el("list").appendChild(d);
-  return d;
-}
-
-async function copyText(text, btn) {
-  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
-  catch { btn.textContent = "Copy failed"; }
-  setTimeout(() => { btn.textContent = "Copy"; }, 1500);
-}
-
-function drawChats() {
-  el("chats").innerHTML = "";
-  for (const c of chats) {
-    const first = c.messages.find(m => m.role === "user");
-    const item = document.createElement("div");
-    item.className = "item" + (c === cur ? " on" : "");
-    const open = document.createElement("button");
-    open.className = "open";
-    open.dir = "auto";
-    open.textContent = first ? textOf(first).slice(0, 60) : "New chat";
-    open.onclick = () => { if (!busy) { cur = c; closeMenu(); render(); } };
-    const del = document.createElement("button");
-    del.className = "del";
-    del.textContent = "×";
-    del.setAttribute("aria-label", "Delete chat");
-    del.onclick = () => {
-      if (busy || !confirm("Delete this chat?")) return;
-      chats = chats.filter(x => x !== c);
-      if (cur === c) cur = chats[0] || blank();
-      persist();
-      render();
-    };
-    item.append(open, del);
-    el("chats").appendChild(item);
-  }
-}
-
-function render() {
-  el("title").textContent = appName;
-  document.title = appName;
-  el("list").innerHTML = "";
-  if (!cur.messages.length) {
-    addDiv("empty", apiKey ? "What would you like to know?" : "Open Settings and add your API key to start.");
-  }
-  cur.messages.forEach((m, i) => {
-    const text = textOf(m);
-    if (m.role === "user") {
-      addDiv("msg user", (m.files?.length ? "[" + m.files.join(", ") + "]\n" : "") + text);
-      return;
-    }
-    const d = addDiv("msg model", "");
-    d.innerHTML = md(text) + '<div class="meta"><button type="button" class="copyAll">Copy</button><button type="button" class="again">Retry</button><span></span></div>';
-    d.querySelector(".copyAll").onclick = e => copyText(text, e.target);
-    d.querySelector(".again").hidden = busy || i !== cur.messages.length - 1;
-    d.querySelector(".again").onclick = retry;
-    d.querySelector(".meta span").textContent = m.model || "";
+/* ---------- storage ---------- */
+function normalize(){
+  S.settings={...DEF,...(S.settings||{})};
+  ['chats','memory','tasks','reminders','habits','notes','money'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
+  if(!S.focusDays||typeof S.focusDays!=='object')S.focusDays={};
+  S.habits.forEach(h=>{h.log=h.log||{};});
+  S.chats.forEach(c=>{
+    c.meta=c.meta||{};
+    c.contents=(c.contents||[]).filter(m=>m&&Array.isArray(m.parts));
+    c.contents.forEach(m=>{m.parts=m.parts.map(p=>p&&Object.keys(p).length?p:{text:'[attached file, no longer stored]'});});
   });
-  drawChats();
-  scrollDown();
+  S.reminders=S.reminders.filter(r=>!r.fired||new Date(r.time).getTime()>Date.now()-864e5);
+  S.tasks=S.tasks.filter(t=>!(t.done&&t.doneAt&&t.doneAt<Date.now()-7*864e5));
+  S.seq=S.seq||1;
 }
-
-function persist() {
-  let clean = chats.slice(0, 60).map(c => ({
-    id: c.id,
-    messages: c.messages.map(m => ({ ...m, parts: m.parts.filter(p => p.text) }))
-  }));
-  while (!store.set("ai_chats", clean) && clean.length > 1) clean = clean.slice(0, -1);
-}
-
-/* ---------- AI ---------- */
-function languageRule(last) {
-  if (lang) {
-    return "Always reply in " + lang + ". If that is a romanized style such as Banglish or Hinglish, write it with Latin letters only.";
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')S={...S,...d};}catch(e){}
+  normalize();
+  if(!S.settings.key){
+    for(let i=0;i<localStorage.length;i++){
+      const m=(localStorage.getItem(localStorage.key(i))||'').match(/AIza[0-9A-Za-z_-]{35}/);
+      if(m){S.settings.key=m[0];break;}
+    }
   }
-  const latin = /[A-Za-z]/.test(last) && !/[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u2BFF\uD800-\uDFFF\uFE0F]/.test(last);
-  return "Reply in the language of the user's latest message, whichever language of the world it is, and in the same script. " +
-    (latin ? "The latest message is written in Latin letters, so reply in Latin letters too: English for English, Banglish for Banglish, Hinglish for Hinglish, and so on. " : "") +
-    "If the message is too short to tell, keep the language used so far.";
+}
+function save(){
+  for(let n=0;n<12;n++){
+    try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='inlineData'?undefined:v));return;}
+    catch(e){const old=S.chats.filter(c=>c.id!==S.cur).sort((a,b)=>a.ts-b.ts)[0];if(!old)return;S.chats=S.chats.filter(c=>c!==old);}
+  }
 }
 
-function systemText(last) {
+/* ---------- small UI helpers ---------- */
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500);}
+function autoGrow(){const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';}
+function fill(id,list){list.forEach(s=>{const [v,l]=s.split('|');const o=el('option',null,l||v);o.value=v;$(id).append(o);});}
+function greeting(){const h=new Date().getHours();return (h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+(S.settings.call||'Sir')+'.';}
+function wakeList(){return (S.settings.wakeWords||'').toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);}
+const isAwaiting=()=>Date.now()-awaiting<9000;
+function setState(st){
+  document.body.dataset.state=st;
+  const w=wakeList()[0];
+  $('status').textContent={listening:'Listening',thinking:'Thinking',speaking:'Speaking'}[st]||(S.settings.wake&&w?'Standing by, say "'+w+'"':'Online');
+  $('micBtn').classList.toggle('on',st==='listening');
+}
+function applyUI(){
+  const s=S.settings;
+  document.title=$('appName').textContent=s.name||'Amar AI';
+  [['speakBtn',s.speak],['wakeBtn',s.wake]].forEach(([id,v])=>{$(id).classList.toggle('on',!!v);$(id).setAttribute('aria-pressed',String(!!v));});
+  $('model').value=s.model==='fast'?'fast':'smart';
+}
+function streak(h){
+  let n=0;const d=new Date();
+  if(!h.log[dayStr(d)])d.setDate(d.getDate()-1);
+  while(h.log[dayStr(d)]){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function monthSum(mo){
+  const r={month:mo,spent:0,income:0,by_category:{},currency:S.settings.currency||'Tk'};
+  S.money.filter(m=>m.date.startsWith(mo)).forEach(m=>{
+    if(m.type==='income')r.income+=m.amount;
+    else{r.spent+=m.amount;r.by_category[m.category]=(r.by_category[m.category]||0)+m.amount;}
+  });
+  return r;
+}
+
+/* ---------- chats ---------- */
+function cur(){
+  let c=S.chats.find(c=>c.id===S.cur);
+  if(!c){c={id:nid('c'),title:'New chat',contents:[],meta:{},ts:Date.now()};S.chats.unshift(c);S.cur=c.id;}
+  return c;
+}
+function newChat(){if(cur().contents.length){S.cur='';cur();}lastErr='';save();renderAll();$('inp').focus();}
+function renderChats(){
+  const box=$('chats');box.innerHTML='';
+  S.chats.forEach(c=>{
+    const row=el('div','chat'+(c.id===S.cur?' sel':''));
+    const t=el('button','ct',c.title);
+    t.onclick=()=>{S.cur=c.id;lastErr='';save();renderAll();document.body.classList.remove('s-open');};
+    const x=el('button','x','×');x.setAttribute('aria-label','Delete chat');
+    x.onclick=()=>{S.chats=S.chats.filter(k=>k!==c);if(S.cur===c.id)S.cur=S.chats[0]?S.chats[0].id:'';save();renderAll();};
+    row.append(t,x);box.append(row);
+  });
+}
+
+/* ---------- markdown (escaped first, so model text cannot inject HTML) ---------- */
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function md(src){
+  const blocks=[];
+  let s=esc(src).replace(/`{3}(\w*)\n?([\s\S]*?)`{3}/g,(m,l,c)=>{blocks.push('<pre><code>'+c.replace(/\n$/,'')+'</code></pre>');return '\u0000'+(blocks.length-1)+'\u0000';});
+  s=s.replace(/`([^`\n]+)`/g,'<code>$1</code>')
+     .replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')
+     .replace(/(^|[^*])\*(?=\S)([^*\n]+?)\*/g,'$1<i>$2</i>')
+     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out=[];let list='';
+  s.split('\n').forEach(line=>{
+    let m;
+    if((m=line.match(/^\s*[-*•]\s+(.*)/))){if(list!=='ul'){if(list)out.push('</'+list+'>');out.push('<ul>');list='ul';}out.push('<li>'+m[1]+'</li>');return;}
+    if((m=line.match(/^\s*\d+[.)]\s+(.*)/))){if(list!=='ol'){if(list)out.push('</'+list+'>');out.push('<ol>');list='ol';}out.push('<li>'+m[1]+'</li>');return;}
+    if(list){out.push('</'+list+'>');list='';}
+    if((m=line.match(/^#{1,4}\s+(.*)/)))out.push('<h4>'+m[1]+'</h4>');
+    else if(!line.trim())out.push('<div class="gap"></div>');
+    else out.push('<div>'+line+'</div>');
+  });
+  if(list)out.push('</'+list+'>');
+  return out.join('').replace(/\u0000(\d+)\u0000/g,(m,i)=>blocks[+i]);
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  const chat=cur(),box=$('msgs');box.innerHTML='';let shown=false;
+  chat.contents.forEach((c,i)=>{
+    const meta=chat.meta[i]||{};
+    if(c.role==='user'){
+      const t=meta.text!=null?meta.text:c.parts.filter(p=>p.text).map(p=>p.text).join('\n');
+      if(!t&&!meta.files)return;
+      const m=el('div','m u'),b=el('div','b',t);
+      (meta.files||[]).forEach(f=>b.append(el('span','chip',f)));
+      m.append(b);box.append(m);shown=true;
+    }else{
+      const t=c.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+      const calls=c.parts.filter(p=>p.functionCall).map(p=>LABEL[p.functionCall.name]||p.functionCall.name);
+      if(!t&&!calls.length)return;
+      const m=el('div','m'),w=el('div','w');
+      if(t){
+        const b=el('div','b');b.innerHTML=md(t);
+        const src=(meta.sources||[]).filter(s=>/^https?:\/\//.test(s.url));
+        if(src.length){const d=el('div','src','Sources: ');src.forEach(s=>{const a=el('a',null,s.title||'link');a.href=s.url;a.target='_blank';a.rel='noopener';d.append(a);});b.append(d);}
+        w.append(b);
+      }
+      if(calls.length)w.append(el('div','tool','> '+calls.join(' · ')));
+      m.append(w);box.append(m);shown=true;
+    }
+  });
+  if(!shown&&!busy){
+    const e=el('div','empty');
+    e.innerHTML='<div class="orb big"><i></i><i></i><b></b></div>';
+    e.append(el('div','hi',greeting()),el('div','sub',S.settings.key?'All systems ready. What do you need?':'Add your Gemini API key in Settings to bring me online.'));
+    box.append(e);
+  }
+  if(busy){
+    const m=el('div','m'),w=el('div','w'),b=el('div',liveText?'b':'b dim');b.id='live';
+    if(liveText)b.innerHTML=md(liveText);else b.textContent='Working on it…';
+    w.append(b);m.append(w);box.append(m);
+  }
+  if(lastErr){const m=el('div','m');m.append(el('div','b err',lastErr));box.append(m);}
+  box.scrollTop=box.scrollHeight;
+}
+function renderFiles(){
+  const box=$('files');box.innerHTML='';
+  pending.forEach(f=>{const c=el('span','chip',f.name+' ');const x=el('button','x','×');x.setAttribute('aria-label','Remove '+f.name);x.onclick=()=>{pending=pending.filter(k=>k!==f);renderFiles();};c.append(x);box.append(c);});
+}
+function row(box,text,sub,onDel,cb){
+  const r=el('div','row');if(cb)r.append(cb);
+  const s=el('span','rt',text);if(sub)s.append(el('small',null,sub));r.append(s);
+  const x=el('button','x','×');x.setAttribute('aria-label','Delete');x.onclick=onDel;r.append(x);
+  box.append(r);return r;
+}
+function del(key,item){S[key]=S[key].filter(k=>k!==item);save();renderPanel();}
+function renderPanel(){
+  const ids=['taskList','habitList','remList','moneyList','noteList','memList'];
+  const [tb,hb,rb,xb,nb,mb]=ids.map(i=>{$(i).innerHTML='';return $(i);});
+  const d=today(),cc=S.settings.currency||'Tk';
+  [...S.tasks].sort((a,b)=>(!!a.done-!!b.done)||(a.due||'9').localeCompare(b.due||'9')).forEach(t=>{
+    const cb=el('input');cb.type='checkbox';cb.checked=!!t.done;cb.setAttribute('aria-label','Done: '+t.title);
+    cb.onchange=()=>{t.done=cb.checked;t.doneAt=cb.checked?Date.now():0;save();renderPanel();};
+    const r=row(tb,t.title,(t.due?fmtWhen(t.due):'')+(t.priority==='high'?' · high':''),()=>del('tasks',t),cb);
+    if(t.done)r.classList.add('done');else if(t.due&&dueMs(t)<Date.now())r.classList.add('over');
+  });
+  if(!S.tasks.length)tb.append(el('div','none','Nothing yet. Tell me what you need to do.'));
+  S.habits.forEach(h=>{
+    const cb=el('input');cb.type='checkbox';cb.checked=!!h.log[d];cb.setAttribute('aria-label','Done today: '+h.name);
+    cb.onchange=()=>{if(cb.checked)h.log[d]=true;else delete h.log[d];save();renderPanel();};
+    const n=streak(h);row(hb,h.name,n?n+' day streak':'no streak yet',()=>del('habits',h),cb);
+  });
+  if(!S.habits.length)hb.append(el('div','none','Say "track a habit: reading" to start.'));
+  S.reminders.filter(r=>!r.fired).sort((a,b)=>a.time.localeCompare(b.time)).forEach(r=>row(rb,r.text,fmtWhen(r.time),()=>del('reminders',r)));
+  if(!rb.children.length)rb.append(el('div','none','No reminders set.'));
+  const ms=monthSum(d.slice(0,7));
+  xb.append(el('div','none','Spent '+ms.spent+' '+cc+(ms.income?' · income '+ms.income+' '+cc:'')));
+  S.money.slice(-6).reverse().forEach(m=>row(xb,(m.type==='income'?'+ ':'- ')+m.amount+' '+cc+' · '+m.category,(m.note?m.note+' · ':'')+m.date,()=>del('money',m)));
+  S.notes.slice(-20).reverse().forEach(n=>row(nb,n.text.slice(0,140),new Date(n.ts).toLocaleDateString([],{month:'short',day:'numeric'}),()=>del('notes',n)));
+  if(!S.notes.length)nb.append(el('div','none','Say "note this" and I will keep it.'));
+  S.memory.forEach(m=>row(mb,m.text,'',()=>del('memory',m)));
+  if(!S.memory.length)mb.append(el('div','none','I will remember things about you as we talk.'));
+}
+function renderAll(){applyUI();renderChats();render();renderPanel();updateFocus();}
+
+/* ---------- the brain: prompt, tools, Gemini calls ---------- */
+function sysPrompt(){
+  const s=S.settings,now=new Date(),d=today(),cc=s.currency||'Tk';
+  const open=S.tasks.filter(t=>!t.done),rem=S.reminders.filter(r=>!r.fired),ms=monthSum(d.slice(0,7));
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const doneToday=S.tasks.filter(t=>t.done&&t.doneAt>=t0.getTime());
+  const spentToday=S.money.filter(m=>m.date===d&&m.type!=='income').reduce((a,m)=>a+m.amount,0);
+  const lang=s.replyLang==='auto'?'the same language and script the user writes in (if they write Bangla in English letters, answer the same way)':s.replyLang==='Banglish'?'Bangla written in English letters (Banglish)':s.replyLang;
   return [
-    "You are " + appName + ", an expert AI assistant for every subject: science, maths, coding, business, study, writing, translation and daily life. You run on Google Gemini models; if asked, say so honestly. Today is " + new Date().toDateString() + ".",
-    "LANGUAGE: " + languageRule(last) + " Earlier replies may have used another language or script; do not copy that mistake. Break this rule only when the user asks for text in another language or script, such as a translation. Write the way an educated native speaker would, with natural expressions and never word-for-word translation.",
-    "HOW TO ANSWER: Work out what the user really needs. Give the answer first, then the reasons and details that matter. Keep simple questions short and treat hard ones in depth. If a request is unclear in a way that changes the answer, ask one short question. Explain technical words simply, with an example when it helps.",
-    "QUALITY: Work through maths, logic and code carefully and check the result before replying. Give complete code that runs. For writing tasks, deliver finished text that is ready to use. When comparing things, give a clear recommendation and say who it suits.",
-    "HONESTY: Never invent facts, quotes, links or numbers. Say when you are unsure. If the user is mistaken, tell them kindly and explain why. You cannot search the web, so for news, prices and anything recent say that your information may be old. For health, legal and money questions, give useful general information and say when to see a professional.",
-    "STYLE: Be warm and direct. No flattery and no filler. Use lists, tables and headings only when they make the answer easier to read.",
-    about ? "ABOUT THE USER: " + about : ""
-  ].filter(Boolean).join("\n\n");
+`You are ${s.name||'Amar AI'}, the personal AI assistant of one person. Think of a trusted chief of staff: calm, sharp, loyal, lightly witty, never servile. Address the user as "${s.call||'Sir'}".`,
+`Reply in ${lang}. Lead with the answer. Keep everyday replies short because they may be read aloud: 1 to 4 sentences. Go long only when the user asks for depth or the question is hard. No tables unless asked.`,
+`Expert mode: whatever the subject (science, medicine, law, money, code, engineering, history, religion, language, daily life), answer as a top specialist in that field would. For hard problems reason step by step before you answer, check your own result, and give the conclusion first with the key reasoning after it. Use web_search for anything recent, numeric, or that you are not sure of, instead of guessing. If you still do not know, say so plainly. For health, legal or money decisions with real stakes, give the real information and say when a professional is needed.`,
+`Now: ${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, local time ${fmtLocal(now)} (${Intl.DateTimeFormat().resolvedOptions().timeZone}). Pass every due or time argument as local time in the form YYYY-MM-DDTHH:MM.`,
+`Use your tools without asking permission for small things. Save a memory the moment you learn a lasting fact about the user. Add a task or reminder when the user mentions something they must do. Use save_note when the user says to note something. Use log_money when the user mentions spending or earning an amount. Use check_habit when the user says they did a habit. Use start_focus when they want to concentrate. After a tool runs, confirm in one short line.`,
+`Be proactive the way a good assistant is: when you notice an overdue task, a missed habit, overspending, a clash, a risk, or a better order of doing things, say so briefly and recommend one concrete next step. Give your real opinion on what is best for the user, including when their plan is a bad idea, and say why in one line.`,
+`Study mode: when asked to quiz, ask ONE multiple-choice question (A to D) at a time and wait. After each answer say right or wrong with a one-line reason, keep the score, and after 10 questions (or when the user stops) list the weak areas. For flashcards, write numbered cards as "Q: ... / A: ...". Base questions on the attached file or notes when there are any.`,
+s.about?`About the user: ${s.about}`:'',
+`Long-term memory:\n${S.memory.map(m=>`- [${m.id}] ${m.text}`).join('\n')||'- (empty)'}`,
+`Open tasks:\n${open.map(t=>`- [${t.id}] ${t.title}${t.due?' | due '+t.due:''}${t.priority&&t.priority!=='normal'?' | '+t.priority+' priority':''}`).join('\n')||'- (none)'}`,
+`Tasks done today: ${doneToday.map(t=>t.title).join('; ')||'(none)'}`,
+`Habits (today):\n${S.habits.map(h=>`- [${h.id}] ${h.name} | ${h.log[d]?'done':'not yet'} | streak ${streak(h)}`).join('\n')||'- (none)'}`,
+`Upcoming reminders:\n${rem.map(r=>`- [${r.id}] ${r.time} ${r.text}`).join('\n')||'- (none)'}`,
+`Money: spent today ${spentToday} ${cc}; this month spent ${ms.spent} ${cc}, income ${ms.income} ${cc}.`,
+`Focus: ${S.focusDays[d]||0} minutes done today${S.focus?'; a '+S.focus.phase+' timer is running until '+fmtLocal(new Date(S.focus.end)):''}.`,
+`Latest notes (use search_notes for full text):\n${S.notes.slice(-12).map(n=>`- [${n.id}] ${n.text.slice(0,80)}`).join('\n')||'- (none)'}`
+  ].filter(Boolean).join('\n\n');
 }
-
-async function callModel(model, onText, signal) {
-  let history = cur.messages.slice(-20);
-  while (history.length && history[0].role !== "user") history = history.slice(1);
-  const res = await fetch(API + model + ":streamGenerateContent?alt=sse", {
-    method: "POST",
-    signal,
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: systemText(textOf(history[history.length - 1])) }] },
-      contents: history.map(m => ({ role: m.role, parts: m.parts }))
-    })
-  });
-  if (!res.ok) {
-    const raw = await res.text().catch(() => "");
-    let info = "Error " + res.status;
-    try { const j = JSON.parse(raw); info = (Array.isArray(j) ? j[0] : j).error.message; } catch {}
-    throw Object.assign(new Error(info), { status: res.status, daily: raw.includes("PerDay") });
-  }
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "", text = "";
-  const read = line => {
-    if (!line.startsWith("data:")) return;
-    let d;
-    try { d = JSON.parse(line.slice(5)); } catch { return; }
-    if (d.error) throw Object.assign(new Error(d.error.message || "Error"), { status: d.error.code || 500 });
-    for (const p of d.candidates?.[0]?.content?.parts || []) if (p.text && !p.thought) text += p.text;
-    if (text) onText(text);
-  };
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop();
-    lines.forEach(read);
-  }
-  read(buffer);
-  return text;
+const str=d=>({type:'STRING',description:d});
+const fn=(name,description,props,required)=>{const f={name,description};if(props){f.parameters={type:'OBJECT',properties:props};if(required)f.parameters.required=required;}return f;};
+const TOOLS=[
+  fn('remember','Save a lasting fact about the user to long-term memory.',{fact:str('The fact, one short sentence.')},['fact']),
+  fn('forget','Delete a memory by its id.',{id:str('Memory id, for example m3')},['id']),
+  fn('add_task','Add a task to the user\'s to-do list.',{title:str('Short task title'),due:str('Optional. YYYY-MM-DD or YYYY-MM-DDTHH:MM local time'),priority:{type:'STRING',enum:['high','normal','low']}},['title']),
+  fn('complete_task','Mark a task as done.',{id:str('Task id, for example t2')},['id']),
+  fn('delete_task','Delete a task.',{id:str('Task id')},['id']),
+  fn('set_reminder','Set a timed reminder. It alerts the user at that time while the app is open.',{text:str('What to remind, in the user\'s language'),time:str('YYYY-MM-DDTHH:MM local time')},['text','time']),
+  fn('cancel_reminder','Cancel a reminder.',{id:str('Reminder id')},['id']),
+  fn('get_weather','Current weather and a 2-day forecast.',{city:str('Optional city name. Omit to use the saved city.')}),
+  fn('web_search','Search the web for current information.',{query:str('Search query')},['query']),
+  fn('add_habit','Start tracking a daily habit.',{name:str('Habit name')},['name']),
+  fn('check_habit','Mark a habit done or not done for today.',{id:str('Habit id, for example h1'),done:{type:'BOOLEAN',description:'Default true'}},['id']),
+  fn('delete_habit','Stop tracking a habit.',{id:str('Habit id')},['id']),
+  fn('save_note','Save a note for the user.',{text:str('The note text')},['text']),
+  fn('search_notes','Find saved notes and return their full text.',{query:str('Words to look for. Leave empty for the latest notes.')}),
+  fn('delete_note','Delete a note.',{id:str('Note id')},['id']),
+  fn('log_money','Record an expense or an income.',{amount:{type:'NUMBER',description:'Amount, positive'},type:{type:'STRING',enum:['expense','income']},category:str('One word such as food, transport, bills, study, shopping, health, other'),note:str('Optional short note'),date:str('Optional YYYY-MM-DD, default today')},['amount','type','category']),
+  fn('money_summary','Spending and income totals for a month, by category.',{month:str('Optional YYYY-MM, default this month')}),
+  fn('delete_money','Delete a money entry.',{id:str('Entry id')},['id']),
+  fn('start_focus','Start a focus timer.',{minutes:{type:'NUMBER',description:'Length in minutes, default 25'},label:str('Optional: what the user is working on')}),
+  fn('stop_focus','Stop the running focus timer.')
+];
+function normWhen(s){
+  if(!s)return '';
+  s=String(s).trim().replace(' ','T');
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  const d=new Date(s);return isNaN(d)?'':fmtLocal(d);
 }
-
-async function ask(onText) {
-  let problem = "All free models have reached their limit. Please try again later.";
-  for (const model of ORDER[mode] || ORDER.smart) {
-    if ((resting[model] || 0) > Date.now()) continue;
-    const ctrl = new AbortController();
-    active = ctrl;
-    let got = "";
-    const timer = setTimeout(() => ctrl.abort(), 75000);
-    try {
-      const text = await callModel(model, t => { clearTimeout(timer); got = t; onText(t); }, ctrl.signal);
-      if (text.trim()) return { text, model };
-      problem = "The AI sent an empty reply. Try asking in a different way.";
-    } catch (e) {
-      if (stopped) return { text: got, model };
-      if (got) return { text: got + "\n\n(The connection was lost before the reply finished.)", model };
-      if (e.name === "AbortError") {
-        resting[model] = Date.now() + 600000;
-        problem = "The AI is taking too long. Try Fast mode.";
-      } else if (e.status === 429) {
-        resting[model] = Date.now() + (e.daily ? 10800000 : 60000);
-        problem = "Free limit reached. Please try again later.";
-      } else if (e.status === 404 || e.status >= 500) {
-        resting[model] = Date.now() + 300000;
-        problem = "The AI is busy right now. Please try again soon. (" + e.message + ")";
-      } else if (e.status) {
-        throw new Error("Request failed. Check your API key in Settings. (" + e.message + ")");
-      } else {
-        throw new Error("Could not connect. Check your internet.");
-      }
-    } finally {
-      clearTimeout(timer);
+function drop(key,id){const n=S[key].length;S[key]=S[key].filter(k=>k.id!==id);return {removed:n-S[key].length};}
+async function runTool(name,a){
+  switch(name){
+    case 'remember':{const text=String(a.fact||'').slice(0,300);if(!text)return {error:'Empty fact.'};const m={id:nid('m'),text};S.memory.push(m);if(S.memory.length>100)S.memory.shift();return {saved:m.id};}
+    case 'forget':return drop('memory',a.id);
+    case 'add_task':{const t={id:nid('t'),title:String(a.title||'Task').slice(0,200),due:normWhen(a.due),priority:['high','low'].includes(a.priority)?a.priority:'normal',done:false};S.tasks.push(t);return {added:t.id,due:t.due||null};}
+    case 'complete_task':{const t=S.tasks.find(t=>t.id===a.id);if(!t)return {error:'No task with id '+a.id};t.done=true;t.doneAt=Date.now();return {done:t.title};}
+    case 'delete_task':return drop('tasks',a.id);
+    case 'set_reminder':{
+      const time=normWhen(a.time);
+      if(!time||time.length<=10)return {error:'time must be YYYY-MM-DDTHH:MM local time.'};
+      if(new Date(time).getTime()<Date.now()-6e4)return {error:'That time is in the past. Now is '+fmtLocal(new Date())};
+      const r={id:nid('r'),text:String(a.text||'Reminder').slice(0,200),time,fired:false};S.reminders.push(r);askNotify();
+      return {set:r.id,time,note:'It fires only while this page is open in the browser.'};
     }
+    case 'cancel_reminder':return drop('reminders',a.id);
+    case 'get_weather':return weather(a.city);
+    case 'web_search':return webSearch(String(a.query||''));
+    case 'add_habit':{const h={id:nid('h'),name:String(a.name||'Habit').slice(0,60),log:{}};S.habits.push(h);return {added:h.id};}
+    case 'check_habit':{const h=S.habits.find(h=>h.id===a.id);if(!h)return {error:'No habit with id '+a.id};if(a.done===false)delete h.log[today()];else h.log[today()]=true;return {habit:h.name,done_today:!!h.log[today()],streak:streak(h)};}
+    case 'delete_habit':return drop('habits',a.id);
+    case 'save_note':{const text=String(a.text||'').slice(0,4000);if(!text)return {error:'Empty note.'};const n={id:nid('n'),text,ts:Date.now()};S.notes.push(n);return {saved:n.id};}
+    case 'search_notes':{
+      const words=String(a.query||'').toLowerCase().split(/\s+/).filter(Boolean);
+      const hit=S.notes.filter(n=>!words.length||words.some(w=>n.text.toLowerCase().includes(w))).slice(-10).reverse();
+      return {count:hit.length,notes:hit.map(n=>({id:n.id,date:dayStr(new Date(n.ts)),text:n.text}))};
+    }
+    case 'delete_note':return drop('notes',a.id);
+    case 'log_money':{
+      const amount=Math.abs(+a.amount);if(!amount)return {error:'amount must be a number above zero.'};
+      const m={id:nid('x'),amount,type:a.type==='income'?'income':'expense',category:String(a.category||'other').toLowerCase().slice(0,30),note:String(a.note||'').slice(0,120),date:/^\d{4}-\d{2}-\d{2}/.test(a.date||'')?a.date.slice(0,10):today()};
+      S.money.push(m);return {logged:m.id,month_spent_so_far:monthSum(m.date.slice(0,7)).spent};
+    }
+    case 'money_summary':return monthSum(/^\d{4}-\d{2}$/.test(a.month||'')?a.month:today().slice(0,7));
+    case 'delete_money':return drop('money',a.id);
+    case 'start_focus':return startFocus(a.minutes,a.label);
+    case 'stop_focus':return stopFocus();
   }
-  throw new Error(problem);
+  return {error:'Unknown tool '+name};
 }
-
-async function run(chat, undo) {
-  busy = true;
-  stopped = false;
-  el("sendBtn").textContent = "Stop";
-  render();
-  const live = addDiv("msg model", "Thinking...");
-  scrollDown();
-  let latest = "", waiting = false, error = "";
-  const show = t => {
-    latest = t;
-    if (waiting) return;
-    waiting = true;
-    requestAnimationFrame(() => {
-      waiting = false;
-      if (!live.isConnected) return;
-      const c = el("chat"), near = c.scrollHeight - c.scrollTop - c.clientHeight < 120;
-      live.innerHTML = md(latest);
-      if (near) scrollDown();
+async function weather(city){
+  city=city||S.settings.city;let p;
+  if(city){
+    const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(city))).json();
+    p=g.results&&g.results[0];if(!p)return {error:'City not found: '+city};
+  }else{
+    const pos=await new Promise(res=>navigator.geolocation?navigator.geolocation.getCurrentPosition(res,()=>res(null),{timeout:7000}):res(null));
+    if(!pos)return {error:'No city saved and location is off. Ask the user which city they are in, then call get_weather again with that city.'};
+    p={latitude:pos.coords.latitude,longitude:pos.coords.longitude,name:'your location'};
+  }
+  const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=2&timezone=auto`)).json();
+  return {place:p.name+(p.country?', '+p.country:''),current:w.current,units:w.current_units,daily:w.daily,weather_codes:'WMO: 0 clear, 1-3 partly cloudy to overcast, 45-48 fog, 51-67 drizzle or rain, 71-77 snow, 80-82 showers, 95-99 thunderstorm'};
+}
+async function webSearch(q){
+  if(!q)return {error:'Empty query.'};
+  const d=await callGemini([{role:'user',parts:[{text:'Search the web and answer briefly with facts and dates: '+q}]}],{search:true,model:S.settings.fast||S.settings.smart});
+  const c=(d.candidates||[])[0]||{};
+  const answer=((c.content&&c.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+  const sources=((c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).map(g=>g.web&&{title:g.web.title,url:g.web.uri}).filter(Boolean).slice(0,5);
+  turnSources.push(...sources);
+  return {answer:answer||'No result.',sources};
+}
+function modelId(){const s=S.settings;return s.model==='fast'?(s.fast||s.smart):s.smart;}
+function trimHist(c){
+  if(c.length<=60)return c;
+  let i=c.length-60;
+  while(i<c.length&&!(c[i].role==='user'&&c[i].parts.some(p=>p.text||p.inlineData)))i++;
+  return i<c.length?c.slice(i):c;
+}
+function friendly(st,msg){
+  const tail=msg?' ('+msg.slice(0,160)+')':'';
+  if(st===429)return 'Rate limit reached on your Gemini key. Wait a minute, or switch the model to Fast.'+tail;
+  if((st===400&&/API key/i.test(msg))||st===401||st===403)return 'Gemini rejected the API key. Check it in Settings.'+tail;
+  if(st===404)return 'Model not found. Open Settings and press "Find models".'+tail;
+  if(st>=500)return 'Gemini is having trouble right now ('+st+'). Try again shortly.';
+  return 'Gemini error '+st+tail;
+}
+async function detectModels(){
+  try{
+    const r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':S.settings.key}});
+    if(!r.ok)return false;
+    const d=await r.json();
+    const all=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/^gemini-/.test(n)&&!/image|tts|audio|live|embed|robotics|computer|transcribe/.test(n));
+    const stable=all.filter(n=>!/preview|exp/.test(n));
+    const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;};
+    const best=(l,f)=>l.filter(f).sort((a,b)=>ver(b)-ver(a))[0];
+    const isF=n=>/flash/.test(n)&&!/lite/.test(n),isL=n=>/flash-lite/.test(n);
+    const smart=best(stable,isF)||best(all,isF);
+    if(!smart)return false;
+    S.settings.smart=smart;S.settings.fast=best(stable,isL)||best(all,isL)||smart;save();
+    return true;
+  }catch(e){return false;}
+}
+/* reads the streamed answer piece by piece and rebuilds one normal response */
+async function readStream(r,onText){
+  const parts=[];let last={},buf='',shown='';
+  const plain=p=>typeof p.text==='string'&&!p.thoughtSignature&&!p.functionCall;
+  const feed=line=>{
+    if(!line.startsWith('data:'))return;
+    const s=line.slice(5).trim();if(!s||s==='[DONE]')return;
+    let d;try{d=JSON.parse(s);}catch(e){return;}
+    last=d;const c=(d.candidates||[])[0];
+    ((c&&c.content&&c.content.parts)||[]).forEach(p=>{
+      const q=parts[parts.length-1];
+      if(q&&plain(p)&&plain(q)&&!!q.thought===!!p.thought)q.text+=p.text;else parts.push(p);
+      if(p.text&&!p.thought){shown+=p.text;onText(shown);}
     });
   };
-  try {
-    const r = await ask(show);
-    if (r.text.trim()) chat.messages.push({ role: "model", parts: [{ text: r.text }], model: r.model });
-    else error = "Stopped.";
-  } catch (e) {
-    error = e.message;
-  }
-  if (error) undo();
-  busy = false;
-  el("sendBtn").textContent = "Send";
-  persist();
-  render();
-  if (error) { addDiv("error", error); scrollDown(); }
+  if(r.body&&r.body.getReader){
+    const rd=r.body.getReader(),dec=new TextDecoder();
+    for(;;){
+      const {done,value}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split(/\r?\n/);buf=lines.pop();lines.forEach(feed);
+    }
+    if(buf)feed(buf);
+  }else (await r.text()).split(/\r?\n/).forEach(feed);
+  const c=(last.candidates||[])[0]||{};
+  return {candidates:parts.length?[{...c,content:{role:'model',parts}}]:(last.candidates||[]),promptFeedback:last.promptFeedback};
+}
+async function callGemini(contents,o={}){
+  const model=o.model||modelId(),stream=!!o.onText;
+  const body=o.search?{contents,tools:[{google_search:{}}]}:{system_instruction:{parts:[{text:sysPrompt()}]},contents:trimHist(contents),tools:[{functionDeclarations:TOOLS}]};
+  const r=await fetch(`${API}/models/${encodeURIComponent(model)}:${stream?'streamGenerateContent?alt=sse':'generateContent'}`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.settings.key},body:JSON.stringify(body)});
+  if(r.ok)return stream?readStream(r,o.onText):r.json();
+  let data=await r.json().catch(()=>({}));if(Array.isArray(data))data=data[0]||{};
+  const msg=(data.error&&data.error.message)||'';
+  if(r.status===404&&!o.retried&&await detectModels())return callGemini(contents,{search:o.search,onText:o.onText,retried:true});
+  throw new Error(friendly(r.status,msg));
 }
 
-function send() {
-  if (busy) { stopped = true; active?.abort(); return; }
-  const box = el("box"), typed = box.value.trim(), files = attached;
-  if (!typed && !files.length) return;
-  if (!apiKey) { openSettings(); return; }
-  const chat = cur;
-  chat.messages.push({
-    role: "user",
-    parts: [{ text: typed || "Look at this file and explain what is in it." },
-      ...files.map(f => ({ inline_data: { mime_type: f.mime, data: f.data } }))],
-    files: files.map(f => f.name)
+/* ---------- sending a message (runs the tool loop) ---------- */
+function onLive(t){
+  liveText=t;const b=$('live');
+  if(b){b.className='b';b.innerHTML=md(t);$('msgs').scrollTop=$('msgs').scrollHeight;}
+}
+async function send(viaVoice,ov){
+  if(busy)return;
+  const inp=$('inp'),text=(ov?ov.text:inp.value).trim();
+  const useFiles=!ov||!!ov.files,files=useFiles?pending:[];
+  if(!text&&!files.length)return;
+  if(!S.settings.key){openSettings();toast('Add your Gemini API key first.');return;}
+  const chat=cur(),start=chat.contents.length;
+  const parts=files.map(f=>f.part);if(text)parts.push({text});
+  chat.contents.push({role:'user',parts});
+  chat.meta[start]={text:ov&&ov.label?ov.label:text,files:files.length?files.map(f=>f.name):undefined};
+  if(chat.title==='New chat')chat.title=((ov&&ov.label)||text||files[0].name).slice(0,42);
+  chat.ts=Date.now();
+  if(!ov){inp.value='';autoGrow();}
+  if(useFiles){pending=[];renderFiles();}
+  busy=true;lastErr='';liveText='';turnSources=[];setState('thinking');renderAll();
+  let reply='';
+  try{
+    for(let step=0;step<8;step++){
+      const data=await callGemini(chat.contents,{onText:onLive});
+      const cand=(data.candidates||[])[0],content=cand&&cand.content;
+      if(!content||!content.parts||!content.parts.length){
+        const why=cand&&cand.finishReason?' ('+cand.finishReason+')':data.promptFeedback&&data.promptFeedback.blockReason?' (blocked: '+data.promptFeedback.blockReason+')':'';
+        throw new Error('No answer came back'+why+'. Try rephrasing.');
+      }
+      content.role='model';
+      chat.contents.push(content);liveText='';  /* kept as returned: Gemini needs its thought signatures back */
+      const t=content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+      if(t)reply+=(reply?'\n\n':'')+t;
+      const calls=content.parts.filter(p=>p.functionCall);
+      if(!calls.length)break;
+      const out=[];
+      for(const p of calls){
+        const fc=p.functionCall;let res;
+        try{res=await runTool(fc.name,fc.args||{});}catch(e){res={error:String((e&&e.message)||e)};}
+        const fr={name:fc.name,response:res};if(fc.id)fr.id=fc.id;
+        out.push({functionResponse:fr});
+      }
+      chat.contents.push({role:'user',parts:out});
+      renderAll();
+    }
+    if(turnSources.length)chat.meta[chat.contents.length-1]={sources:turnSources.slice(0,6)};
+  }catch(e){
+    chat.contents.length=start;
+    Object.keys(chat.meta).forEach(k=>{if(+k>=start)delete chat.meta[k];});
+    const msg=String((e&&e.message)||e);
+    lastErr=/Failed to fetch|NetworkError|Load failed/i.test(msg)?'Could not reach the server. Check your internet connection.':msg;
+    if(!ov&&!inp.value){inp.value=text;autoGrow();}
+    if(useFiles){pending=files;renderFiles();}
+  }
+  save();busy=false;liveText='';setState('idle');renderAll();
+  if(reply&&!lastErr&&(S.settings.speak||viaVoice))speak(reply);
+}
+function special(title,label,text){
+  if(busy)return false;
+  if(!S.settings.key){openSettings();toast('Add your Gemini API key first.');return false;}
+  if(cur().contents.length){S.cur='';cur();}
+  cur().title=title+' '+new Date().toLocaleDateString();
+  save();send(false,{label,text});return true;
+}
+function brief(){
+  const n=(S.settings.newsTopics||'').trim();
+  const text='Give me my briefing now. Greet me for this time of day, check the weather with get_weather, then tell me what is overdue, what is due today, my habits for today and my upcoming reminders. '+(n?'Then use web_search once for today\'s top news on: '+n+', and give three one-line headlines. ':'')+'Finish with the best order to do things and one thing I should not forget. Keep it short enough to say aloud.';
+  S.lastBrief=today();special('Briefing','Brief me',text);
+}
+function review(){S.reviewDay=today();special('Review','Review my day',REVIEW);}
+
+/* ---------- focus timer ---------- */
+function startFocus(mins,label){
+  mins=Math.min(Math.max(Math.round(+mins)||25,1),180);
+  S.focus={end:Date.now()+mins*6e4,mins,phase:'work',label:String(label||'').slice(0,80)};save();updateFocus();
+  return {started:mins+' minutes',ends:fmtLocal(new Date(S.focus.end))};
+}
+function stopFocus(){const had=!!S.focus;S.focus=null;save();updateFocus();return {stopped:had};}
+function updateFocus(){
+  const f=S.focus,b=$('focusBtn');
+  if(!f){b.textContent='Focus';b.classList.remove('on');return;}
+  const left=f.end-Date.now();
+  if(left<=0){
+    if(f.phase==='work'){
+      const d=today();S.focusDays[d]=(S.focusDays[d]||0)+f.mins;
+      S.focus={end:Date.now()+5*6e4,mins:5,phase:'break',label:''};save();
+      alertUser('Focus session done ('+f.mins+' min). Take a 5 minute break.','Focus session done. Take a five minute break.');
+    }else{S.focus=null;save();alertUser('Break is over. Ready for the next round?','Break is over.');}
+    updateFocus();return;
+  }
+  const s=Math.ceil(left/1000);
+  b.textContent=(f.phase==='work'?'Focus ':'Break ')+Math.floor(s/60)+':'+pad(s%60);b.classList.add('on');
+}
+
+/* ---------- voice out ---------- */
+function ttsLang(t){
+  const v=S.settings.voiceLang||'en-US';
+  if(/[\u0980-\u09FF]/.test(t))return 'bn-BD';
+  if(/[^\p{Script=Latin}\P{L}]/u.test(t))return v;
+  return /^(en|es|fr|de|pt|tr|id)/.test(v)?v:'en-US';
+}
+function stopSpeak(){speakGen++;speaking=false;if('speechSynthesis' in window)speechSynthesis.cancel();}
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  const clean=text.replace(/`{3}[\s\S]*?`{3}/g,' ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,' ').replace(/[*_#`>|]/g,'').trim();
+  const bits=clean.replace(/([.!?।])\s+/g,'$1\n').split(/\n+/).map(s=>s.trim()).filter(Boolean).slice(0,14);
+  if(!bits.length)return;
+  const g=++speakGen,lang=ttsLang(clean),norm=v=>v.lang.replace('_','-');
+  const vs=speechSynthesis.getVoices().filter(v=>norm(v).slice(0,2)===lang.slice(0,2));
+  const voice=vs.find(v=>norm(v)===lang&&/natural|google|online/i.test(v.name))||vs.find(v=>norm(v)===lang)||vs[0];
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+  bits.forEach((b,i)=>{
+    const u=new SpeechSynthesisUtterance(b);u.lang=lang;if(voice)u.voice=voice;u.rate=1.03;
+    if(i===0)u.onstart=()=>{if(g!==speakGen)return;speaking=true;if(recOn){try{rec.abort();}catch(e){}}setState('speaking');};
+    if(i===bits.length-1)u.onend=u.onerror=()=>{if(g!==speakGen)return;speaking=false;setState(busy?'thinking':'idle');if(S.settings.wake)setTimeout(startRec,300);};
+    speechSynthesis.speak(u);
   });
-  chats = [chat, ...chats.filter(c => c !== chat)];
-  box.value = "";
-  setFiles([]);
-  resize();
-  run(chat, () => {
-    chat.messages.pop();
-    if (!chat.messages.length) chats = chats.filter(c => c !== chat);
-    if (!box.value) box.value = typed;
-    setFiles(files);
-    resize();
-  });
+}
+function chime(){
+  try{
+    const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+    o.frequency.value=880;g.gain.value=0.06;o.connect(g);g.connect(a.destination);
+    o.start();o.stop(a.currentTime+0.12);o.onended=()=>a.close();
+  }catch(e){}
 }
 
-function retry() {
-  if (busy) return;
-  const chat = cur, old = chat.messages.pop();
-  run(chat, () => chat.messages.push(old));
-}
-
-/* ---------- files, voice, buttons ---------- */
-function setFiles(files) {
-  attached = files;
-  el("fileNote").hidden = !files.length;
-  el("fileNames").textContent = files.map(f => f.name).join(", ");
-}
-
-const toBase64 = file => new Promise((ok, bad) => {
-  const r = new FileReader();
-  r.onload = () => ok(r.result.split(",")[1]);
-  r.onerror = bad;
-  r.readAsDataURL(file);
-});
-
-async function readFile(file) {
-  if (file.type === "application/pdf") {
-    if (file.size > 10 * 1024 * 1024) throw new Error("PDF files must be under 10 MB.");
-    return { name: file.name, mime: file.type, data: await toBase64(file) };
-  }
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 1536 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width * k);
-  c.height = Math.round(img.height * k);
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  return { name: file.name, mime: "image/jpeg", data: c.toDataURL("image/jpeg", 0.85).split(",")[1] };
-}
-
-el("fileInput").onchange = async e => {
-  const picked = [...e.target.files].slice(0, 4);
-  e.target.value = "";
-  const ready = [];
-  for (const f of picked) {
-    try { ready.push(await readFile(f)); }
-    catch (err) { alert("Could not open " + f.name + ". " + (err.message || "")); }
-  }
-  if (ready.length) setFiles(ready);
-};
-
-const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-el("micBtn").hidden = !Speech;
-el("micBtn").onclick = () => {
-  if (rec) { rec.stop(); return; }
-  rec = new Speech();
-  rec.lang = voice;
-  rec.onresult = e => {
-    el("box").value = (el("box").value + " " + e.results[0][0].transcript).trim();
-    resize();
+/* ---------- voice in: mic button and wake word ---------- */
+function startRec(){
+  if(!SR){toast('Voice input needs Chrome or Edge.');return;}
+  if(recOn||speaking)return;
+  const wake=!!S.settings.wake;
+  rec=new SR();rec.lang=S.settings.voiceLang||'en-US';rec.interimResults=true;rec.continuous=wake;
+  rec.onresult=e=>{
+    recDelay=400;let fin='',mid='';
+    for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else mid+=t;}
+    if(wake){if(fin.trim())heard(fin.trim());else if(isAwaiting())$('inp').value=mid;}
+    else{$('inp').value=(fin||mid).trim();if(fin.trim())send(false);}
   };
-  rec.onerror = e => { if (e.error === "not-allowed") alert("Please allow the microphone in your browser."); };
-  rec.onend = () => { rec = null; el("micBtn").textContent = "Voice"; };
-  rec.start();
-  el("micBtn").textContent = "Listening...";
-};
-
-function resize() {
-  const b = el("box");
-  b.style.height = "auto";
-  b.style.height = Math.min(b.scrollHeight + 2, 160) + "px";
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){S.settings.wake=false;save();applyUI();toast('Microphone permission is blocked.');}
+    else if(e.error!=='no-speech'&&e.error!=='aborted')recDelay=5000;
+  };
+  rec.onend=()=>{recOn=false;if(S.settings.wake&&!speaking)setTimeout(startRec,recDelay);else if(!busy&&!speaking)setState('idle');};
+  try{rec.start();recOn=true;if(!busy)setState(!wake||isAwaiting()?'listening':'idle');}catch(err){recOn=false;}
+}
+function heard(t){
+  if(busy)return;
+  if(isAwaiting()){awaiting=0;$('inp').value=t;send(true);return;}
+  const low=t.toLowerCase(),w=wakeList().find(x=>low.includes(x));
+  if(!w)return;
+  const cmd=t.slice(low.indexOf(w)+w.length).replace(/^[\s,.!?।]+/,'').trim();
+  if(cmd){$('inp').value=cmd;send(true);}
+  else{awaiting=Date.now();chime();setState('listening');setTimeout(()=>{if(!isAwaiting()&&!busy&&!speaking)setState('idle');},9100);}
+}
+function micClick(){
+  if(!SR){toast('Voice input needs Chrome or Edge.');return;}
+  if(speaking)stopSpeak();
+  if(S.settings.wake){awaiting=Date.now();setState('listening');if(!recOn)startRec();return;}
+  if(recOn){rec.stop();return;}
+  startRec();
 }
 
-function closeMenu() { document.body.classList.remove("menu"); }
-
-function openSettings() {
-  closeMenu();
-  el("nameInput").value = appName;
-  el("langInput").value = lang;
-  el("voiceInput").value = voice;
-  el("aboutInput").value = about;
-  el("keyInput").value = apiKey;
-  el("settings").showModal();
-}
-
-el("saveBtn").onclick = () => {
-  appName = el("nameInput").value.trim() || "Amar AI";
-  lang = el("langInput").value.trim();
-  if (/^auto$/i.test(lang)) lang = "";
-  voice = el("voiceInput").value;
-  about = el("aboutInput").value.trim();
-  apiKey = el("keyInput").value.trim();
-  store.set("ai_name", appName);
-  store.set("ai_lang", lang);
-  store.set("ai_voice", voice);
-  store.set("ai_about", about);
-  store.set("ai_key", apiKey);
-  el("settings").close();
-  if (!busy) render();
-};
-el("closeBtn").onclick = () => el("settings").close();
-el("setBtn").onclick = openSettings;
-el("menuBtn").onclick = () => document.body.classList.add("menu");
-el("shade").onclick = closeMenu;
-el("newBtn").onclick = () => {
-  if (busy) return;
-  cur = blank();
-  closeMenu();
-  render();
-  el("box").focus();
-};
-el("fileDel").onclick = () => setFiles([]);
-el("sendBtn").onclick = send;
-el("mode").value = mode;
-el("mode").onchange = e => { mode = e.target.value; store.set("ai_mode", mode); };
-el("list").onclick = e => {
-  const b = e.target.closest(".copy");
-  if (b) copyText(b.nextElementSibling.textContent, b);
-};
-el("box").oninput = resize;
-el("box").onkeydown = e => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !busy && matchMedia("(pointer:fine)").matches) {
-    e.preventDefault();
-    send();
+/* ---------- camera and files ---------- */
+async function addFiles(list){
+  for(const f of list){
+    if(f.size>8*1024*1024){toast(f.name+' is over 8 MB, skipped.');continue;}
+    if(/^text\//.test(f.type)||/\.(md|csv|json|txt|js|py|html|css)$/i.test(f.name)){
+      const t=await f.text();
+      pending.push({name:f.name,part:{text:'File "'+f.name+'":\n'+t.slice(0,60000)}});
+    }else{
+      const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});
+      pending.push({name:f.name,part:{inlineData:{mimeType:f.type||'application/octet-stream',data}}});
+    }
   }
-};
-render();
+  renderFiles();
+}
+async function openCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('capInp').click();return;}
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFace}});
+    $('camV').srcObject=camStream;$('cam').hidden=false;
+  }catch(e){toast('Camera is blocked or missing. Use File to pick a photo.');}
+}
+function closeCam(){
+  if(camStream)camStream.getTracks().forEach(t=>t.stop());
+  camStream=null;$('camV').srcObject=null;$('cam').hidden=true;
+}
+function shoot(){
+  const v=$('camV');if(!v.videoWidth)return;
+  const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  pending.push({name:'photo-'+(pending.length+1)+'.jpg',part:{inlineData:{mimeType:'image/jpeg',data:c.toDataURL('image/jpeg',0.85).split(',')[1]}}});
+  closeCam();renderFiles();$('inp').focus();
+}
+
+/* ---------- reminders and nudges (checked every 20 seconds) ---------- */
+function askNotify(){try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}}
+function alertUser(text,say,act){
+  const a=el('div','alert');a.append(el('span',null,text));
+  if(act){const b=el('button',null,act[0]);b.onclick=()=>{a.remove();act[1]();};a.append(b);}
+  const x=el('button','x','×');x.setAttribute('aria-label','Dismiss');x.onclick=()=>a.remove();a.append(x);$('alerts').append(a);
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification(S.settings.name||'Amar AI',{body:text});}catch(e){}
+  chime();if(S.settings.speak)speak(say||text);
+}
+function tick(){
+  const now=Date.now(),dt=new Date(),hr=dt.getHours()+dt.getMinutes()/60,d=today();let ch=false;
+  S.reminders.forEach(r=>{if(!r.fired&&new Date(r.time).getTime()<=now){r.fired=true;ch=true;alertUser('Reminder: '+r.text,r.text);}});
+  S.tasks.forEach(t=>{
+    if(t.done||t.nudged||!t.due||t.due.length<=10)return;
+    const left=dueMs(t)-now;
+    if(left<=15*6e4&&left>-36e5){t.nudged=true;ch=true;alertUser('"'+t.title+'" is due '+(left>6e4?'in '+Math.round(left/6e4)+' minutes.':'now.'),t.title);}
+  });
+  if(hr>=20&&S.nudgeDay!==d){
+    S.nudgeDay=d;ch=true;
+    const open=S.habits.filter(h=>!h.log[d]).map(h=>h.name);
+    if(open.length)alertUser('Habits still open today: '+open.join(', ')+'.','You still have habits open today.');
+  }
+  if(hr>=21.5&&S.reviewDay!==d&&S.settings.autoBrief&&S.settings.key){
+    S.reviewDay=d;ch=true;
+    alertUser('Time for your evening review.','Time for your evening review.',['Start review',review]);
+  }
+  if(ch){save();renderPanel();}
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  FIELDS.forEach(f=>{$('s_'+f).value=S.settings[f]||'';});
+  CHECKS.forEach(f=>{$('s_'+f).checked=!!S.settings[f];});
+  $('modal').hidden=false;$('s_name').focus();
+}
+function restartRec(){
+  if(recOn){try{rec.abort();}catch(e){}}else if(S.settings.wake)startRec();
+  if(!busy&&!speaking)setState('idle');
+}
+function saveSettings(){
+  const s=S.settings;
+  FIELDS.forEach(f=>{s[f]=$('s_'+f).value.trim();});
+  CHECKS.forEach(f=>{s[f]=$('s_'+f).checked;});
+  if(!s.smart)s.smart=DEF.smart;
+  save();$('modal').hidden=true;renderAll();restartRec();toast('Saved.');
+}
+async function grantAll(){
+  const out=[],ask=async(c,name)=>{
+    try{const st=await navigator.mediaDevices.getUserMedia(c);st.getTracks().forEach(t=>t.stop());out.push(name+' on');}
+    catch(e){out.push(name+' blocked');}
+  };
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){await ask({audio:true},'mic');await ask({video:true},'camera');}
+  else out.push('mic and camera not available');
+  try{if('Notification' in window){const p=await Notification.requestPermission();out.push('alerts '+(p==='granted'?'on':'blocked'));}}catch(e){}
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>{},()=>{});
+  toast(out.join(', ')+'.');
+}
+
+/* ---------- start ---------- */
+function boot(){
+  load();fill('s_replyLang',RLANGS);fill('s_voiceLang',VLANGS);
+  if(innerWidth>1100)document.body.classList.add('p-open');
+  QUICK.forEach(([label,text,files])=>{
+    const b=el('button',null,label);
+    b.onclick=()=>label==='Review my day'?review():send(false,{label,text,files});
+    $('quick').append(b);
+  });
+  $('newBtn').onclick=newChat;
+  $('setBtn').onclick=openSettings;
+  $('closeBtn').onclick=()=>{$('modal').hidden=true;};
+  $('saveBtn').onclick=saveSettings;
+  $('permBtn').onclick=grantAll;
+  $('sendBtn').onclick=()=>send(false);
+  $('briefBtn').onclick=()=>brief();
+  $('focusBtn').onclick=()=>{if(S.focus)stopFocus();else startFocus(25);};
+  $('micBtn').onclick=micClick;
+  $('fileBtn').onclick=()=>$('fileInp').click();
+  $('camBtn').onclick=openCam;
+  $('camShot').onclick=shoot;
+  $('camClose').onclick=closeCam;
+  $('camFlip').onclick=()=>{camFace=camFace==='user'?'environment':'user';closeCam();openCam();};
+  $('menuBtn').onclick=()=>document.body.classList.toggle('s-open');
+  $('panelBtn').onclick=()=>document.body.classList.toggle('p-open');
+  $('msgs').onclick=()=>document.body.classList.remove('s-open');
+  $('orb').onclick=()=>{stopSpeak();setState(busy?'thinking':'idle');if(S.settings.wake)startRec();};
+  $('model').onchange=e=>{S.settings.model=e.target.value;save();};
+  $('speakBtn').onclick=()=>{S.settings.speak=!S.settings.speak;save();applyUI();if(!S.settings.speak){stopSpeak();setState(busy?'thinking':'idle');if(S.settings.wake)startRec();}};
+  $('wakeBtn').onclick=()=>{if(!SR){toast('Wake word needs Chrome or Edge.');return;}S.settings.wake=!S.settings.wake;save();applyUI();restartRec();};
+  $('inp').addEventListener('input',autoGrow);
+  $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(false);}});
+  $('taskInp').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.isComposing&&e.target.value.trim()){
+      S.tasks.push({id:nid('t'),title:e.target.value.trim().slice(0,200),due:'',priority:'normal',done:false});
+      e.target.value='';save();renderPanel();
+    }
+  });
+  ['fileInp','capInp'].forEach(id=>{$(id).onchange=async e=>{const list=[...e.target.files];e.target.value='';await addFiles(list);};});
+  $('detectBtn').onclick=async()=>{
+    S.settings.key=$('s_key').value.trim();
+    if(await detectModels()){$('s_smart').value=S.settings.smart;$('s_fast').value=S.settings.fast;toast('Models updated.');}
+    else toast('Could not list models. Check the key.');
+  };
+  $('exportBtn').onclick=()=>{
+    const d=JSON.parse(JSON.stringify(S,(k,v)=>k==='inlineData'?undefined:v));d.settings.key='';
+    const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));
+    a.download='amar-ai-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+  $('importBtn').onclick=()=>$('importInp').click();
+  $('importInp').onchange=async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{
+      const d=JSON.parse(await f.text());
+      if(!d||!Array.isArray(d.chats))throw new Error('bad file');
+      const key=S.settings.key;
+      S={...S,...d};normalize();if(!S.settings.key)S.settings.key=key;
+      save();$('modal').hidden=true;renderAll();toast('Backup restored.');
+    }catch(err){toast('That file is not a valid backup.');}
+  };
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('modal').hidden=true;if(!$('cam').hidden)closeCam();}});
+  if('speechSynthesis' in window)speechSynthesis.getVoices();
+  renderAll();setState('idle');tick();
+  setInterval(tick,20000);setInterval(updateFocus,1000);
+  if(S.settings.wake)startRec();
+  if(S.settings.autoBrief&&S.settings.key&&S.lastBrief!==today())brief();
+}
+boot();
 </script>
 </body>
 </html>
