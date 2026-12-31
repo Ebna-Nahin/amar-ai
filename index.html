@@ -28,6 +28,7 @@ select{background:var(--pane);border:1px solid var(--line);border-radius:8px}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
 header button,header select{padding:6px 10px;font-size:13px}
+#apiSel{max-width:150px}
 #appName{font-weight:600;letter-spacing:.04em}
 #status{font:11px ui-monospace,Consolas,monospace;color:var(--ac);letter-spacing:.08em;text-transform:uppercase}
 .orb{position:relative;width:38px;height:38px;flex:none;border:0;padding:0;border-radius:50%;background:none}
@@ -54,7 +55,7 @@ body[data-state=speaking] .orb b{animation:pulse .45s ease-in-out infinite}
 .w{max-width:88%}
 .b{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--pane);overflow-wrap:anywhere}
 .m.u .b{max-width:88%;background:var(--ac2);border-color:#1d5f7a;white-space:pre-wrap}
-.b.err{border-color:var(--bad);color:var(--bad)}
+.b.err{border-color:var(--bad);color:var(--bad);white-space:pre-wrap}
 .b.dim{color:var(--dim)}
 .b pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto}
 .b code{font:13px ui-monospace,Consolas,monospace}
@@ -75,8 +76,9 @@ footer{display:flex;gap:8px;align-items:flex-end;padding:8px max(12px,calc(50% -
 #inp{flex:1;min-width:0;resize:none;max-height:160px;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 #panel{width:290px;flex:none;display:none;overflow:auto;padding:12px;background:var(--pane);border-left:1px solid var(--line)}
 body.p-open #panel{display:block}
-#panel h4{margin:14px 0 6px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+#panel h4,.card h4{margin:14px 0 6px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
 #panel h4:first-child{margin-top:0}
+.card h4{margin:8px 0 0}
 #taskInp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:6px}
 .row{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
 .row input{margin-top:5px}
@@ -87,14 +89,16 @@ body.p-open #panel{display:block}
 .none,.note{color:var(--dim);font-size:13px;margin:0}
 .ov{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;background:rgba(2,6,12,.82)}
 .ov[hidden]{display:none}
-.card{display:grid;gap:10px;width:min(560px,100%);padding:18px;background:var(--pane);border:1px solid var(--line);border-radius:14px}
+.card{display:grid;gap:10px;width:min(580px,100%);padding:18px;background:var(--pane);border:1px solid var(--line);border-radius:14px}
 .card h3{margin:0}
 .card label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+.card label[hidden]{display:none}
 .card input:not([type=checkbox]),.card select,.card textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--tx)}
 .card .chk{display:flex;align-items:center;gap:8px;color:var(--tx)}
 #camV{width:100%;max-height:60vh;border-radius:10px;background:#000}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts.end{align-items:flex-end}
 #toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:10;max-width:90vw;padding:8px 14px;background:#12202e;border:1px solid var(--ac);border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 @media (max-width:860px){
@@ -124,6 +128,7 @@ body.p-open #panel{display:block}
     <button id="focusBtn">Focus</button>
     <button id="speakBtn">Speak</button>
     <button id="wakeBtn">Wake word</button>
+    <select id="apiSel" aria-label="Main API" hidden></select>
     <select id="model" aria-label="Model"><option value="smart">Smart</option><option value="fast">Fast</option></select>
     <button id="panelBtn">Board</button>
   </header>
@@ -176,19 +181,47 @@ body.p-open #panel{display:block}
     <label class="chk"><input type="checkbox" id="s_speak"> Speak replies aloud</label>
     <label class="chk"><input type="checkbox" id="s_wake"> Hands-free: keep listening for the wake word</label>
     <label class="chk"><input type="checkbox" id="s_autoBrief"> Morning briefing and evening review prompts</label>
-    <label>Gemini API key<input id="s_key" type="password" autocomplete="off"></label>
+
+    <h4>API keys</h4>
+    <p class="note">The main API answers. If it fails or hits its limit, the next saved one takes over. Add as many as you like.</p>
     <div class="two">
-      <label>Smart model<input id="s_smart"></label>
-      <label>Fast model<input id="s_fast"></label>
+      <label>Saved APIs<select id="apiPick"></select></label>
+      <div class="acts end"><button id="apiAdd">Add API</button><button id="apiMain">Make main</button><button id="apiDel">Remove</button></div>
     </div>
+    <div class="two">
+      <label>Name<input id="a_label" placeholder="for example Gemini 1"></label>
+      <label>API key<input id="a_key" type="password" autocomplete="off"></label>
+    </div>
+    <div class="two">
+      <label>AI provider<select id="a_provider">
+        <option value="gemini">Google Gemini</option>
+        <option value="openai">OpenAI-compatible (OpenAI, Groq, OpenRouter, DeepSeek, Mistral, xAI and others)</option>
+        <option value="anthropic">Anthropic Claude</option>
+      </select></label>
+      <label id="baseWrap">Provider base URL<input id="a_baseUrl" list="baseList" placeholder="https://api.openai.com/v1"></label>
+    </div>
+    <datalist id="baseList">
+      <option value="https://api.openai.com/v1"></option>
+      <option value="https://api.groq.com/openai/v1"></option>
+      <option value="https://openrouter.ai/api/v1"></option>
+      <option value="https://api.deepseek.com/v1"></option>
+      <option value="https://api.mistral.ai/v1"></option>
+      <option value="https://api.x.ai/v1"></option>
+      <option value="https://api.together.xyz/v1"></option>
+    </datalist>
+    <div class="two">
+      <label>Smart model<input id="a_smart" list="modelList" placeholder="press Find models"></label>
+      <label>Fast model<input id="a_fast" list="modelList" placeholder="optional"></label>
+    </div>
+    <datalist id="modelList"></datalist>
     <div class="acts">
-      <button id="permBtn">Grant mic, camera, alerts</button>
       <button id="detectBtn">Find models</button>
+      <button id="permBtn">Grant mic, camera, alerts</button>
       <button id="exportBtn">Export backup</button>
       <button id="importBtn">Import backup</button>
       <input type="file" id="importInp" accept="application/json,.json" hidden>
     </div>
-    <p class="note">Your key, chats, tasks, notes and memory are saved only in this browser.</p>
+    <p class="note">Your keys, chats, tasks, notes and memory are saved only in this browser.</p>
     <div class="acts"><button class="pri" id="saveBtn">Save</button><button id="closeBtn">Close</button></div>
   </div>
 </div>
@@ -202,7 +235,7 @@ body.p-open #panel{display:block}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const KEY='amar_ai_v2',API='https://generativelanguage.googleapis.com/v1beta';
+const KEY='amar_ai_v2',API='https://generativelanguage.googleapis.com/v1beta',OPENAI='https://api.openai.com/v1';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 const pad=n=>String(n).padStart(2,'0');
@@ -212,8 +245,10 @@ const today=()=>dayStr(new Date());
 const dueMs=t=>new Date(t.due.length>10?t.due:t.due+'T23:59').getTime();
 const fmtWhen=s=>s.length>10?new Date(s).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):new Date(s+'T00:00').toLocaleDateString([],{month:'short',day:'numeric'});
 
-const DEF={name:'Amar AI',call:'Sir',replyLang:'auto',voiceLang:'bn-BD',city:'',currency:'Tk',newsTopics:'',about:'',wakeWords:'jarvis, জার্ভিস, জারভিস',speak:true,wake:false,autoBrief:true,key:'',smart:'gemini-3.8-flash',fast:'gemini-3.5-flash-lite',model:'smart'};
-const FIELDS=['name','call','replyLang','voiceLang','city','currency','newsTopics','about','wakeWords','key','smart','fast'],CHECKS=['speak','wake','autoBrief'];
+const DEF={name:'Amar AI',call:'Sir',replyLang:'auto',voiceLang:'bn-BD',city:'',currency:'Tk',newsTopics:'',about:'',wakeWords:'jarvis, জার্ভিস, জারভিস',speak:true,wake:false,autoBrief:true,model:'smart',apis:null,active:''};
+const FIELDS=['name','call','replyLang','voiceLang','city','currency','newsTopics','about','wakeWords'],CHECKS=['speak','wake','autoBrief'];
+const AF=['label','key','provider','baseUrl','smart','fast'];
+const PROV_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite'],anthropic:['claude-sonnet-5-6','claude-haiku-5-5'],openai:['','']};
 const RLANGS=['auto|Same as my message','Bangla','Banglish|Banglish (Bangla in English letters)','English','Hindi','Urdu','Arabic','Spanish','French','German','Portuguese','Russian','Turkish','Indonesian','Chinese','Japanese','Korean'];
 const VLANGS=['bn-BD|Bangla','en-US|English (US)','en-GB|English (UK)','en-IN|English (India)','hi-IN|Hindi','ur-PK|Urdu','ar-SA|Arabic','es-ES|Spanish','fr-FR|French','de-DE|German','pt-BR|Portuguese','ru-RU|Russian','tr-TR|Turkish','id-ID|Indonesian','zh-CN|Chinese','ja-JP|Japanese','ko-KR|Korean'];
 const REVIEW='Run my evening review. Using what you can see (tasks done today, open and overdue tasks, habits, focus minutes, spending today), tell me in a few lines what went well, what slipped, and the top three things for tomorrow in order. Then ask me one question about how the day went, and save anything important I say as a note.';
@@ -229,12 +264,37 @@ const LABEL={remember:'memory saved',forget:'memory removed',add_task:'task adde
 let S={settings:{...DEF},chats:[],cur:'',memory:[],tasks:[],reminders:[],habits:[],notes:[],money:[],focus:null,focusDays:{},lastBrief:'',nudgeDay:'',reviewDay:'',seq:1};
 let busy=false,lastErr='',liveText='',pending=[],turnSources=[],toastT=0;
 let rec=null,recOn=false,recDelay=400,awaiting=0,speaking=false,speakGen=0,camStream=null,camFace='environment';
+let draft=[],dCur=0,dActive='';
+const cool={};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const nid=p=>p+(S.seq++);
 
+/* ---------- saved APIs ---------- */
+function newApi(){return {id:nid('a'),label:'',provider:'gemini',baseUrl:OPENAI,key:'',smart:PROV_MODELS.gemini[0],fast:PROV_MODELS.gemini[1]};}
+function autoLabel(a){
+  if(a.provider==='gemini')return 'Gemini';
+  if(a.provider==='anthropic')return 'Claude';
+  try{return new URL(a.baseUrl||OPENAI).hostname.replace(/^api\./,'').replace(/\.(com|ai|xyz|io)$/,'');}catch(e){return 'API';}
+}
+const hasKey=()=>S.settings.apis.some(a=>a.key);
+function order(){
+  const s=S.settings,now=Date.now(),a=s.apis.filter(x=>x.key);
+  const all=[...a.filter(x=>x.id===s.active),...a.filter(x=>x.id!==s.active)];
+  return [...all.filter(x=>!(cool[x.id]>now)),...all.filter(x=>cool[x.id]>now)];
+}
+
 /* ---------- storage ---------- */
 function normalize(){
-  S.settings={...DEF,...(S.settings||{})};
+  S.seq=S.seq||1;
+  const s=S.settings={...DEF,...(S.settings||{})};
+  if(!Array.isArray(s.apis)){
+    s.apis=[];
+    if(s.key)s.apis.push({id:nid('a'),label:'',provider:s.provider||'gemini',baseUrl:s.baseUrl||OPENAI,key:s.key,smart:s.smart||'',fast:s.fast||''});
+  }
+  ['key','provider','baseUrl','smart','fast'].forEach(k=>{delete s[k];});
+  s.apis=s.apis.filter(a=>a&&typeof a==='object');
+  s.apis.forEach((a,i)=>{if(!a.id)a.id=nid('a');if(!a.label)a.label=autoLabel(a)+' '+(i+1);});
+  if(!s.apis.some(a=>a.id===s.active))s.active=s.apis[0]?s.apis[0].id:'';
   ['chats','memory','tasks','reminders','habits','notes','money'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
   if(!S.focusDays||typeof S.focusDays!=='object')S.focusDays={};
   S.habits.forEach(h=>{h.log=h.log||{};});
@@ -245,15 +305,14 @@ function normalize(){
   });
   S.reminders=S.reminders.filter(r=>!r.fired||new Date(r.time).getTime()>Date.now()-864e5);
   S.tasks=S.tasks.filter(t=>!(t.done&&t.doneAt&&t.doneAt<Date.now()-7*864e5));
-  S.seq=S.seq||1;
 }
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')S={...S,...d};}catch(e){}
   normalize();
-  if(!S.settings.key){
+  if(!S.settings.apis.length){
     for(let i=0;i<localStorage.length;i++){
       const m=(localStorage.getItem(localStorage.key(i))||'').match(/AIza[0-9A-Za-z_-]{35}/);
-      if(m){S.settings.key=m[0];break;}
+      if(m){const a=newApi();a.key=m[0];a.label='Gemini 1';S.settings.apis.push(a);S.settings.active=a.id;break;}
     }
   }
 }
@@ -265,7 +324,7 @@ function save(){
 }
 
 /* ---------- small UI helpers ---------- */
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500);}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4500);}
 function autoGrow(){const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';}
 function fill(id,list){list.forEach(s=>{const [v,l]=s.split('|');const o=el('option',null,l||v);o.value=v;$(id).append(o);});}
 function greeting(){const h=new Date().getHours();return (h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+(S.settings.call||'Sir')+'.';}
@@ -278,10 +337,13 @@ function setState(st){
   $('micBtn').classList.toggle('on',st==='listening');
 }
 function applyUI(){
-  const s=S.settings;
+  const s=S.settings,sel=$('apiSel');
   document.title=$('appName').textContent=s.name||'Amar AI';
   [['speakBtn',s.speak],['wakeBtn',s.wake]].forEach(([id,v])=>{$(id).classList.toggle('on',!!v);$(id).setAttribute('aria-pressed',String(!!v));});
   $('model').value=s.model==='fast'?'fast':'smart';
+  sel.innerHTML='';
+  s.apis.filter(a=>a.key).forEach(a=>{const o=el('option',null,a.label);o.value=a.id;sel.append(o);});
+  sel.value=s.active;sel.hidden=sel.options.length<2;
 }
 function streak(h){
   let n=0;const d=new Date();
@@ -369,7 +431,7 @@ function render(){
   if(!shown&&!busy){
     const e=el('div','empty');
     e.innerHTML='<div class="orb big"><i></i><i></i><b></b></div>';
-    e.append(el('div','hi',greeting()),el('div','sub',S.settings.key?'All systems ready. What do you need?':'Add your Gemini API key in Settings to bring me online.'));
+    e.append(el('div','hi',greeting()),el('div','sub',hasKey()?'All systems ready. What do you need?':'Add an API key in Settings to bring me online.'));
     box.append(e);
   }
   if(busy){
@@ -420,7 +482,7 @@ function renderPanel(){
 }
 function renderAll(){applyUI();renderChats();render();renderPanel();updateFocus();}
 
-/* ---------- the brain: prompt, tools, Gemini calls ---------- */
+/* ---------- the brain: prompt and tools ---------- */
 function sysPrompt(){
   const s=S.settings,now=new Date(),d=today(),cc=s.currency||'Tk';
   const open=S.tasks.filter(t=>!t.done),rem=S.reminders.filter(r=>!r.fired),ms=monthSum(d.slice(0,7));
@@ -433,7 +495,7 @@ function sysPrompt(){
 `Reply in ${lang}. Lead with the answer. Keep everyday replies short because they may be read aloud: 1 to 4 sentences. Go long only when the user asks for depth or the question is hard. No tables unless asked.`,
 `Expert mode: whatever the subject (science, medicine, law, money, code, engineering, history, religion, language, daily life), answer as a top specialist in that field would. For hard problems reason step by step before you answer, check your own result, and give the conclusion first with the key reasoning after it. Use web_search for anything recent, numeric, or that you are not sure of, instead of guessing. If you still do not know, say so plainly. For health, legal or money decisions with real stakes, give the real information and say when a professional is needed.`,
 `Now: ${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, local time ${fmtLocal(now)} (${Intl.DateTimeFormat().resolvedOptions().timeZone}). Pass every due or time argument as local time in the form YYYY-MM-DDTHH:MM.`,
-`Use your tools without asking permission for small things. Save a memory the moment you learn a lasting fact about the user. Add a task or reminder when the user mentions something they must do. Use save_note when the user says to note something. Use log_money when the user mentions spending or earning an amount. Use check_habit when the user says they did a habit. Use start_focus when they want to concentrate. After a tool runs, confirm in one short line.`,
+`Use your tools without asking permission for small things. Save a memory the moment you learn a lasting fact about the user. Add a task or reminder when the user mentions something they must do. Use save_note when the user says to note something. Use log_money when the user mentions spending or earning an amount. Use check_habit when the user says they did a habit. Use start_focus when they want to concentrate. After a tool runs, confirm in one short line. Always call tools through the tool interface, never by writing the call as text.`,
 `Be proactive the way a good assistant is: when you notice an overdue task, a missed habit, overspending, a clash, a risk, or a better order of doing things, say so briefly and recommend one concrete next step. Give your real opinion on what is best for the user, including when their plan is a bad idea, and say why in one line.`,
 `Study mode: when asked to quiz, ask ONE multiple-choice question (A to D) at a time and wait. After each answer say right or wrong with a one-line reason, keep the score, and after 10 questions (or when the user stops) list the weak areas. For flashcards, write numbered cards as "Q: ... / A: ...". Base questions on the attached file or notes when there are any.`,
 s.about?`About the user: ${s.about}`:'',
@@ -530,16 +592,33 @@ async function weather(city){
   const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=2&timezone=auto`)).json();
   return {place:p.name+(p.country?', '+p.country:''),current:w.current,units:w.current_units,daily:w.daily,weather_codes:'WMO: 0 clear, 1-3 partly cloudy to overcast, 45-48 fog, 51-67 drizzle or rain, 71-77 snow, 80-82 showers, 95-99 thunderstorm'};
 }
+/* real web search uses any saved Gemini key, whichever API is answering; with none, Wikipedia */
 async function webSearch(q){
   if(!q)return {error:'Empty query.'};
-  const d=await callGemini([{role:'user',parts:[{text:'Search the web and answer briefly with facts and dates: '+q}]}],{search:true,model:S.settings.fast||S.settings.smart});
-  const c=(d.candidates||[])[0]||{};
-  const answer=((c.content&&c.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
-  const sources=((c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).map(g=>g.web&&{title:g.web.title,url:g.web.uri}).filter(Boolean).slice(0,5);
-  turnSources.push(...sources);
-  return {answer:answer||'No result.',sources};
+  const g=S.settings.apis.find(a=>a.provider==='gemini'&&a.key);
+  if(!g)return wikiSearch(q);
+  try{
+    const d=await callGemini(g,[{role:'user',parts:[{text:'Search the web and answer briefly with facts and dates: '+q}]}],{search:true,model:g.fast||g.smart});
+    const c=(d.candidates||[])[0]||{};
+    const answer=((c.content&&c.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+    const sources=((c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).map(x=>x.web&&{title:x.web.title,url:x.web.uri}).filter(Boolean).slice(0,5);
+    turnSources.push(...sources);
+    return {answer:answer||'No result.',sources};
+  }catch(e){return wikiSearch(q);}
 }
-function modelId(){const s=S.settings;return s.model==='fast'?(s.fast||s.smart):s.smart;}
+async function wikiSearch(q){
+  const lang=/[\u0980-\u09FF]/.test(q)?'bn':'en';
+  const d=await (await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exlimit=3&exchars=700&format=json&origin=*`)).json();
+  const pages=Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>a.index-b.index);
+  const sources=pages.map(p=>({title:p.title,url:`https://${lang}.wikipedia.org/?curid=${p.pageid}`}));
+  turnSources.push(...sources);
+  return {note:'Only Wikipedia could be searched this time. Live news is not available; tell the user if that is what they need.',results:pages.map(p=>({title:p.title,text:p.extract||''}))};
+}
+
+/* ---------- AI providers (each call gets the saved API it should use) ---------- */
+function modelId(api){return S.settings.model==='fast'?(api.fast||api.smart):(api.smart||api.fast);}
+function baseOf(api){return (api.baseUrl||OPENAI).replace(/\/+$/,'');}
+function claudeHead(api){return {'Content-Type':'application/json','x-api-key':api.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};}
 function trimHist(c){
   if(c.length<=60)return c;
   let i=c.length-60;
@@ -547,43 +626,24 @@ function trimHist(c){
   return i<c.length?c.slice(i):c;
 }
 function friendly(st,msg){
-  const tail=msg?' ('+msg.slice(0,160)+')':'';
-  if(st===429)return 'Rate limit reached on your Gemini key. Wait a minute, or switch the model to Fast.'+tail;
-  if((st===400&&/API key/i.test(msg))||st===401||st===403)return 'Gemini rejected the API key. Check it in Settings.'+tail;
-  if(st===404)return 'Model not found. Open Settings and press "Find models".'+tail;
-  if(st>=500)return 'Gemini is having trouble right now ('+st+'). Try again shortly.';
-  return 'Gemini error '+st+tail;
+  const tail=msg?' ('+String(msg).slice(0,160)+')':'';
+  if(st===429)return 'Rate limit or quota reached.'+tail;
+  if((st===400&&/API key/i.test(msg))||st===401||st===403)return 'The API key was rejected. Check the key and the provider.'+tail;
+  if(st===404)return 'Model or address not found. Check the provider and press "Find models".'+tail;
+  if(st>=500)return 'The AI service is having trouble right now ('+st+').';
+  return 'AI service error '+st+tail;
 }
-async function detectModels(){
-  try{
-    const r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':S.settings.key}});
-    if(!r.ok)return false;
-    const d=await r.json();
-    const all=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/^gemini-/.test(n)&&!/image|tts|audio|live|embed|robotics|computer|transcribe/.test(n));
-    const stable=all.filter(n=>!/preview|exp/.test(n));
-    const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;};
-    const best=(l,f)=>l.filter(f).sort((a,b)=>ver(b)-ver(a))[0];
-    const isF=n=>/flash/.test(n)&&!/lite/.test(n),isL=n=>/flash-lite/.test(n);
-    const smart=best(stable,isF)||best(all,isF);
-    if(!smart)return false;
-    S.settings.smart=smart;S.settings.fast=best(stable,isL)||best(all,isL)||smart;save();
-    return true;
-  }catch(e){return false;}
+async function errMsg(r){
+  let d=await r.json().catch(()=>({}));if(Array.isArray(d))d=d[0]||{};
+  const e=d.error;return String((e&&(e.message||(typeof e==='string'?e:'')))||d.message||'');
 }
-/* reads the streamed answer piece by piece and rebuilds one normal response */
-async function readStream(r,onText){
-  const parts=[];let last={},buf='',shown='';
-  const plain=p=>typeof p.text==='string'&&!p.thoughtSignature&&!p.functionCall;
+async function sse(r,onData){
+  let buf='';
   const feed=line=>{
     if(!line.startsWith('data:'))return;
     const s=line.slice(5).trim();if(!s||s==='[DONE]')return;
     let d;try{d=JSON.parse(s);}catch(e){return;}
-    last=d;const c=(d.candidates||[])[0];
-    ((c&&c.content&&c.content.parts)||[]).forEach(p=>{
-      const q=parts[parts.length-1];
-      if(q&&plain(p)&&plain(q)&&!!q.thought===!!p.thought)q.text+=p.text;else parts.push(p);
-      if(p.text&&!p.thought){shown+=p.text;onText(shown);}
-    });
+    onData(d);
   };
   if(r.body&&r.body.getReader){
     const rd=r.body.getReader(),dec=new TextDecoder();
@@ -594,18 +654,211 @@ async function readStream(r,onText){
     }
     if(buf)feed(buf);
   }else (await r.text()).split(/\r?\n/).forEach(feed);
+}
+async function listModels(api){
+  try{
+    if(api.provider==='gemini'){
+      const r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':api.key}});if(!r.ok)return [];
+      return ((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+    }
+    if(api.provider==='anthropic'){
+      const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:claudeHead(api)});if(!r.ok)return [];
+      return ((await r.json()).data||[]).map(m=>m.id);
+    }
+    const r=await fetch(baseOf(api)+'/models',{headers:{Authorization:'Bearer '+api.key}});if(!r.ok)return [];
+    return ((await r.json()).data||[]).map(m=>m.id).sort();
+  }catch(e){return [];}
+}
+function pickGemini(api,names){
+  const all=names.filter(n=>/^gemini-/.test(n)&&!/image|tts|audio|live|embed|robotics|computer|transcribe/.test(n));
+  const stable=all.filter(n=>!/preview|exp/.test(n));
+  const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;};
+  const best=(l,f)=>l.filter(f).sort((a,b)=>ver(b)-ver(a))[0];
+  const isF=n=>/flash/.test(n)&&!/lite/.test(n),isL=n=>/flash-lite/.test(n);
+  const smart=best(stable,isF)||best(all,isF);
+  if(!smart)return false;
+  api.smart=smart;api.fast=best(stable,isL)||best(all,isL)||smart;
+  return true;
+}
+
+/* Gemini: the chat history is stored in Gemini's own format */
+function forGemini(contents){
+  let flat=false;
+  return contents.map(c=>{
+    if(c.role!=='user'&&c._via&&c.parts.some(p=>p.functionCall)){
+      flat=true;
+      return {role:'model',parts:c.parts.map(p=>p.functionCall?{text:'(Tool '+p.functionCall.name+' was run with '+JSON.stringify(p.functionCall.args||{})+'.)'}:p)};
+    }
+    if(c.role==='user'&&flat&&c.parts.some(p=>p.functionResponse)){
+      flat=false;
+      return {role:'user',parts:c.parts.map(p=>p.functionResponse?{text:'(Result of '+p.functionResponse.name+': '+JSON.stringify(p.functionResponse.response)+')'}:p)};
+    }
+    flat=false;return {role:c.role,parts:c.parts};
+  });
+}
+async function readStream(r,onText){
+  const parts=[];let last={},shown='';
+  const plain=p=>typeof p.text==='string'&&!p.thoughtSignature&&!p.functionCall;
+  await sse(r,d=>{
+    last=d;const c=(d.candidates||[])[0];
+    ((c&&c.content&&c.content.parts)||[]).forEach(p=>{
+      const q=parts[parts.length-1];
+      if(q&&plain(p)&&plain(q)&&!!q.thought===!!p.thought)q.text+=p.text;else parts.push(p);
+      if(p.text&&!p.thought){shown+=p.text;onText(shown);}
+    });
+  });
   const c=(last.candidates||[])[0]||{};
   return {candidates:parts.length?[{...c,content:{role:'model',parts}}]:(last.candidates||[]),promptFeedback:last.promptFeedback};
 }
-async function callGemini(contents,o={}){
-  const model=o.model||modelId(),stream=!!o.onText;
-  const body=o.search?{contents,tools:[{google_search:{}}]}:{system_instruction:{parts:[{text:sysPrompt()}]},contents:trimHist(contents),tools:[{functionDeclarations:TOOLS}]};
-  const r=await fetch(`${API}/models/${encodeURIComponent(model)}:${stream?'streamGenerateContent?alt=sse':'generateContent'}`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.settings.key},body:JSON.stringify(body)});
+async function callGemini(api,contents,o={}){
+  const model=o.model||modelId(api),stream=!!o.onText;
+  if(!model)throw new Error('No model is set for this API.');
+  const body=o.search?{contents,tools:[{google_search:{}}]}:{system_instruction:{parts:[{text:sysPrompt()}]},contents:forGemini(trimHist(contents)),tools:[{functionDeclarations:TOOLS}]};
+  const r=await fetch(`${API}/models/${encodeURIComponent(model)}:${stream?'streamGenerateContent?alt=sse':'generateContent'}`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':api.key},body:JSON.stringify(body)});
   if(r.ok)return stream?readStream(r,o.onText):r.json();
-  let data=await r.json().catch(()=>({}));if(Array.isArray(data))data=data[0]||{};
-  const msg=(data.error&&data.error.message)||'';
-  if(r.status===404&&!o.retried&&await detectModels())return callGemini(contents,{search:o.search,onText:o.onText,retried:true});
+  const msg=await errMsg(r);
+  if(r.status===404&&!o.retried&&pickGemini(api,await listModels(api))){save();return callGemini(api,contents,{search:o.search,onText:o.onText,retried:true});}
   throw new Error(friendly(r.status,msg));
+}
+
+/* other providers: the stored history is translated on the way out and back */
+function lower(s){
+  if(Array.isArray(s))return s.map(lower);
+  if(s&&typeof s==='object'){const o={};for(const k in s)o[k]=k==='type'&&typeof s[k]==='string'?s[k].toLowerCase():lower(s[k]);return o;}
+  return s;
+}
+const schemaOf=f=>lower(f.parameters||{type:'OBJECT',properties:{}});
+const cid=(v,i,k)=>String(v||'call_'+i+'_'+k).replace(/[^a-zA-Z0-9_-]/g,'_');
+const parseArgs=s=>{try{return JSON.parse(s||'{}')||{};}catch(e){return {};}};
+function toOpenAI(contents){
+  const out=[{role:'system',content:sysPrompt()}];let ids=[];
+  contents.forEach((c,i)=>{
+    if(c.role==='user'){
+      const frs=c.parts.filter(p=>p.functionResponse);
+      if(frs.length){frs.forEach((p,k)=>out.push({role:'tool',tool_call_id:ids[k]||cid(p.functionResponse.id,i-1,k),content:JSON.stringify(p.functionResponse.response)}));return;}
+      const arr=[];let img=false;
+      c.parts.forEach(p=>{
+        if(p.text)arr.push({type:'text',text:p.text});
+        else if(p.inlineData){
+          if(/^image\//.test(p.inlineData.mimeType)){img=true;arr.push({type:'image_url',image_url:{url:'data:'+p.inlineData.mimeType+';base64,'+p.inlineData.data}});}
+          else arr.push({type:'text',text:'[A file was attached that this provider cannot read. Tell the user.]'});
+        }
+      });
+      if(arr.length)out.push({role:'user',content:img?arr:arr.map(a=>a.text).join('\n')});
+    }else{
+      const text=c.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+      const calls=c.parts.filter(p=>p.functionCall);
+      ids=calls.map((p,k)=>cid(p.functionCall.id,i,k));
+      if(!text&&!calls.length)return;
+      const m={role:'assistant',content:text||null};
+      if(calls.length)m.tool_calls=calls.map((p,k)=>({id:ids[k],type:'function',function:{name:p.functionCall.name,arguments:JSON.stringify(p.functionCall.args||{})}}));
+      out.push(m);
+    }
+  });
+  return out;
+}
+async function callOpenAI(api,contents,o){
+  const model=modelId(api);
+  if(!model)throw new Error('No model is set for this API. Open Settings and press "Find models".');
+  const body={model,stream:true,messages:toOpenAI(trimHist(contents)),tools:TOOLS.map(f=>({type:'function',function:{name:f.name,description:f.description,parameters:schemaOf(f)}}))};
+  const r=await fetch(baseOf(api)+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+api.key},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(friendly(r.status,await errMsg(r)));
+  let text='';const calls=[];
+  await sse(r,d=>{
+    if(d.error)throw new Error(String(d.error.message||d.error));
+    const dl=d.choices&&d.choices[0]&&d.choices[0].delta;if(!dl)return;
+    if(typeof dl.content==='string'&&dl.content){text+=dl.content;if(o.onText)o.onText(text);}
+    (dl.tool_calls||[]).forEach(tc=>{
+      const i=tc.index||0,c=calls[i]||(calls[i]={id:'',name:'',args:''});
+      if(tc.id)c.id=tc.id;
+      if(tc.function){if(tc.function.name)c.name=tc.function.name;if(tc.function.arguments)c.args+=tc.function.arguments;}
+    });
+  });
+  const parts=[];if(text)parts.push({text});
+  calls.filter(c=>c&&c.name).forEach(c=>{const fc={name:c.name,args:parseArgs(c.args)};if(c.id)fc.id=c.id;parts.push({functionCall:fc});});
+  return {candidates:[{content:{role:'model',parts}}]};
+}
+function toClaude(contents){
+  const out=[];let ids=[];
+  contents.forEach((c,i)=>{
+    const blocks=[];let k=0;
+    if(c.role==='user'){
+      c.parts.forEach(p=>{
+        if(p.functionResponse){blocks.push({type:'tool_result',tool_use_id:ids[k]||cid(p.functionResponse.id,i-1,k),content:JSON.stringify(p.functionResponse.response)});k++;}
+        else if(p.text)blocks.push({type:'text',text:p.text});
+        else if(p.inlineData){
+          const mt=p.inlineData.mimeType,src={type:'base64',media_type:mt,data:p.inlineData.data};
+          if(/^image\/(jpeg|png|gif|webp)$/.test(mt))blocks.push({type:'image',source:src});
+          else if(mt==='application/pdf')blocks.push({type:'document',source:src});
+          else blocks.push({type:'text',text:'[A file was attached that this provider cannot read. Tell the user.]'});
+        }
+      });
+      if(blocks.length)out.push({role:'user',content:blocks});
+    }else{
+      ids=c.parts.filter(p=>p.functionCall).map((p,j)=>cid(p.functionCall.id,i,j));
+      c.parts.forEach(p=>{
+        if(p.functionCall)blocks.push({type:'tool_use',id:ids[k++],name:p.functionCall.name,input:p.functionCall.args||{}});
+        else if(p.text&&!p.thought&&p.text.trim())blocks.push({type:'text',text:p.text});
+      });
+      if(blocks.length)out.push({role:'assistant',content:blocks});
+    }
+  });
+  return out;
+}
+async function callClaude(api,contents,o){
+  const model=modelId(api);
+  if(!model)throw new Error('No model is set for this API. Open Settings and press "Find models".');
+  const body={model,max_tokens:4096,stream:true,system:sysPrompt(),messages:toClaude(trimHist(contents)),tools:TOOLS.map(f=>({name:f.name,description:f.description,input_schema:schemaOf(f)}))};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:claudeHead(api),body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(friendly(r.status,await errMsg(r)));
+  const blocks=[];let text='';
+  await sse(r,d=>{
+    if(d.type==='error')throw new Error(String((d.error&&d.error.message)||'Provider error'));
+    if(d.type==='content_block_start'){
+      const cb=d.content_block||{};
+      blocks[d.index]=cb.type==='tool_use'?{id:cb.id,name:cb.name,json:''}:{text:cb.type==='text'?'':null};
+    }else if(d.type==='content_block_delta'){
+      const b=blocks[d.index];if(!b||!d.delta)return;
+      if(d.delta.type==='text_delta'&&b.text!=null){b.text+=d.delta.text;text+=d.delta.text;if(o.onText)o.onText(text);}
+      else if(d.delta.type==='input_json_delta'&&b.name)b.json+=d.delta.partial_json;
+    }
+  });
+  const parts=[];
+  blocks.forEach(b=>{
+    if(!b)return;
+    if(b.name)parts.push({functionCall:{name:b.name,args:parseArgs(b.json),id:b.id}});
+    else if(b.text)parts.push({text:b.text});
+  });
+  return {candidates:[{content:{role:'model',parts}}]};
+}
+function callAI(api,contents,o){
+  return api.provider==='anthropic'?callClaude(api,contents,o):api.provider==='openai'?callOpenAI(api,contents,o):callGemini(api,contents,o);
+}
+/* tries the main API first, then every other saved one until one answers */
+async function askAI(contents,o,pref){
+  let list=order();
+  if(pref)list=[pref,...list.filter(a=>a!==pref)];
+  if(!list.length)throw new Error('No API key is saved. Add one in Settings.');
+  const errs=[];
+  for(const api of list){
+    try{
+      const data=await callAI(api,contents,o);
+      const cand=(data.candidates||[])[0];
+      if(!cand||!cand.content||!cand.content.parts||!cand.content.parts.length){
+        const why=cand&&cand.finishReason?' ('+cand.finishReason+')':data.promptFeedback&&data.promptFeedback.blockReason?' (blocked: '+data.promptFeedback.blockReason+')':'';
+        throw new Error('No answer came back'+why+'.');
+      }
+      delete cool[api.id];
+      if(errs.length)toast('"'+errs[0].label+'" failed, so "'+api.label+'" answered.');
+      return {data,api};
+    }catch(e){
+      let msg=String((e&&e.message)||e);
+      if(/Failed to fetch|NetworkError|Load failed/i.test(msg))msg='Could not be reached. Check the internet'+(api.provider==='gemini'?'.':', the base URL, or whether this provider allows calls from a browser.');
+      errs.push({label:api.label,msg});cool[api.id]=Date.now()+3*6e4;
+      liveText='';const b=$('live');if(b){b.className='b dim';b.textContent='Trying the next API…';}
+    }
+  }
+  throw new Error(errs.length===1?errs[0].msg:errs.slice(0,5).map(e=>e.label+': '+e.msg).join('\n')+'\nAll '+errs.length+' saved APIs failed.');
 }
 
 /* ---------- sending a message (runs the tool loop) ---------- */
@@ -618,7 +871,7 @@ async function send(viaVoice,ov){
   const inp=$('inp'),text=(ov?ov.text:inp.value).trim();
   const useFiles=!ov||!!ov.files,files=useFiles?pending:[];
   if(!text&&!files.length)return;
-  if(!S.settings.key){openSettings();toast('Add your Gemini API key first.');return;}
+  if(!hasKey()){openSettings();toast('Add an API key first.');return;}
   const chat=cur(),start=chat.contents.length;
   const parts=files.map(f=>f.part);if(text)parts.push({text});
   chat.contents.push({role:'user',parts});
@@ -628,26 +881,23 @@ async function send(viaVoice,ov){
   if(!ov){inp.value='';autoGrow();}
   if(useFiles){pending=[];renderFiles();}
   busy=true;lastErr='';liveText='';turnSources=[];setState('thinking');renderAll();
-  let reply='';
+  let reply='',pref=null;
   try{
     for(let step=0;step<8;step++){
-      const data=await callGemini(chat.contents,{onText:onLive});
-      const cand=(data.candidates||[])[0],content=cand&&cand.content;
-      if(!content||!content.parts||!content.parts.length){
-        const why=cand&&cand.finishReason?' ('+cand.finishReason+')':data.promptFeedback&&data.promptFeedback.blockReason?' (blocked: '+data.promptFeedback.blockReason+')':'';
-        throw new Error('No answer came back'+why+'. Try rephrasing.');
-      }
+      const res=await askAI(chat.contents,{onText:onLive},pref);pref=res.api;
+      const content=res.data.candidates[0].content;
       content.role='model';
-      chat.contents.push(content);liveText='';  /* kept as returned: Gemini needs its thought signatures back */
+      if(pref.provider!=='gemini')content._via=pref.provider;
+      chat.contents.push(content);liveText='';
       const t=content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
       if(t)reply+=(reply?'\n\n':'')+t;
       const calls=content.parts.filter(p=>p.functionCall);
       if(!calls.length)break;
       const out=[];
       for(const p of calls){
-        const fc=p.functionCall;let res;
-        try{res=await runTool(fc.name,fc.args||{});}catch(e){res={error:String((e&&e.message)||e)};}
-        const fr={name:fc.name,response:res};if(fc.id)fr.id=fc.id;
+        const fc=p.functionCall;let r;
+        try{r=await runTool(fc.name,fc.args||{});}catch(e){r={error:String((e&&e.message)||e)};}
+        const fr={name:fc.name,response:r};if(fc.id)fr.id=fc.id;
         out.push({functionResponse:fr});
       }
       chat.contents.push({role:'user',parts:out});
@@ -657,8 +907,7 @@ async function send(viaVoice,ov){
   }catch(e){
     chat.contents.length=start;
     Object.keys(chat.meta).forEach(k=>{if(+k>=start)delete chat.meta[k];});
-    const msg=String((e&&e.message)||e);
-    lastErr=/Failed to fetch|NetworkError|Load failed/i.test(msg)?'Could not reach the server. Check your internet connection.':msg;
+    lastErr=String((e&&e.message)||e);
     if(!ov&&!inp.value){inp.value=text;autoGrow();}
     if(useFiles){pending=files;renderFiles();}
   }
@@ -667,7 +916,7 @@ async function send(viaVoice,ov){
 }
 function special(title,label,text){
   if(busy)return false;
-  if(!S.settings.key){openSettings();toast('Add your Gemini API key first.');return false;}
+  if(!hasKey()){openSettings();toast('Add an API key first.');return false;}
   if(cur().contents.length){S.cur='';cur();}
   cur().title=title+' '+new Date().toLocaleDateString();
   save();send(false,{label,text});return true;
@@ -826,29 +1075,84 @@ function tick(){
     const open=S.habits.filter(h=>!h.log[d]).map(h=>h.name);
     if(open.length)alertUser('Habits still open today: '+open.join(', ')+'.','You still have habits open today.');
   }
-  if(hr>=21.5&&S.reviewDay!==d&&S.settings.autoBrief&&S.settings.key){
+  if(hr>=21.5&&S.reviewDay!==d&&S.settings.autoBrief&&hasKey()){
     S.reviewDay=d;ch=true;
     alertUser('Time for your evening review.','Time for your evening review.',['Start review',review]);
   }
   if(ch){save();renderPanel();}
 }
 
-/* ---------- settings ---------- */
-function openSettings(){
-  FIELDS.forEach(f=>{$('s_'+f).value=S.settings[f]||'';});
-  CHECKS.forEach(f=>{$('s_'+f).checked=!!S.settings[f];});
-  $('modal').hidden=false;$('s_name').focus();
-}
+/* ---------- settings: general ---------- */
 function restartRec(){
   if(recOn){try{rec.abort();}catch(e){}}else if(S.settings.wake)startRec();
   if(!busy&&!speaking)setState('idle');
+}
+function openSettings(){
+  FIELDS.forEach(f=>{$('s_'+f).value=S.settings[f]||'';});
+  CHECKS.forEach(f=>{$('s_'+f).checked=!!S.settings[f];});
+  draft=JSON.parse(JSON.stringify(S.settings.apis));
+  if(!draft.length)draft=[newApi()];
+  dActive=draft.some(a=>a.id===S.settings.active)?S.settings.active:draft[0].id;
+  dCur=Math.max(0,draft.findIndex(a=>a.id===dActive));
+  apiToForm();$('modal').hidden=false;$('s_name').focus();
 }
 function saveSettings(){
   const s=S.settings;
   FIELDS.forEach(f=>{s[f]=$('s_'+f).value.trim();});
   CHECKS.forEach(f=>{s[f]=$('s_'+f).checked;});
-  if(!s.smart)s.smart=DEF.smart;
-  save();$('modal').hidden=true;renderAll();restartRec();toast('Saved.');
+  formToApi();
+  s.apis=draft.filter(a=>a.key);
+  s.active=s.apis.some(a=>a.id===dActive)?dActive:(s.apis[0]?s.apis[0].id:'');
+  save();$('modal').hidden=true;renderAll();restartRec();
+  const bad=s.apis.find(a=>!a.smart&&!a.fast);
+  toast(bad?'Saved, but "'+bad.label+'" has no model yet. Press "Find models" for it.':'Saved. '+s.apis.length+' API'+(s.apis.length===1?'':'s')+' ready.');
+}
+
+/* ---------- settings: the list of saved APIs ---------- */
+function syncProv(){$('baseWrap').hidden=$('a_provider').value!=='openai';}
+function fillPick(){
+  const p=$('apiPick');p.innerHTML='';
+  draft.forEach((a,i)=>{const o=el('option',null,(i+1)+'. '+(a.label||'New API')+(a.id===dActive?' (main)':'')+(a.key?'':' (no key yet)'));o.value=i;p.append(o);});
+  p.value=dCur;
+}
+function apiToForm(){
+  const a=draft[dCur];
+  AF.forEach(f=>{$('a_'+f).value=a[f]||'';});
+  $('modelList').innerHTML='';syncProv();fillPick();
+}
+function formToApi(){
+  const a=draft[dCur];if(!a)return;
+  AF.forEach(f=>{a[f]=$('a_'+f).value.trim();});
+  if(!a.baseUrl)a.baseUrl=OPENAI;
+  if(!a.label)a.label=autoLabel(a)+' '+(dCur+1);
+}
+function provChanged(){
+  const m=PROV_MODELS[$('a_provider').value]||['',''];
+  $('a_smart').value=m[0];$('a_fast').value=m[1];$('modelList').innerHTML='';syncProv();
+}
+function setProv(p,base){
+  const changed=$('a_provider').value!==p;
+  $('a_provider').value=p;if(base)$('a_baseUrl').value=base;
+  if(changed)provChanged();else syncProv();
+}
+function guessProv(){
+  const k=$('a_key').value.trim();
+  if(/^AIza/.test(k))setProv('gemini');
+  else if(/^sk-ant-/.test(k))setProv('anthropic');
+  else if(/^gsk_/.test(k))setProv('openai','https://api.groq.com/openai/v1');
+  else if(/^sk-or-/.test(k))setProv('openai','https://openrouter.ai/api/v1');
+  else if(/^xai-/.test(k))setProv('openai','https://api.x.ai/v1');
+  else if(/^sk-/.test(k))setProv('openai');
+}
+async function findModels(){
+  formToApi();const a=draft[dCur];
+  if(!a.key){toast('Paste the API key first.');return;}
+  const list=await listModels(a);
+  if(!list.length){toast('Could not list models. Check the key, the provider and the base URL.');return;}
+  $('modelList').innerHTML='';
+  list.forEach(m=>{const o=el('option');o.value=m;$('modelList').append(o);});
+  if(a.provider==='gemini'&&pickGemini(a,list)){$('a_smart').value=a.smart;$('a_fast').value=a.fast;toast('Models updated.');}
+  else toast(list.length+' models found. Clear the Smart model box and click it to choose.');
 }
 async function grantAll(){
   const out=[],ask=async(c,name)=>{
@@ -876,6 +1180,21 @@ function boot(){
   $('closeBtn').onclick=()=>{$('modal').hidden=true;};
   $('saveBtn').onclick=saveSettings;
   $('permBtn').onclick=grantAll;
+  $('detectBtn').onclick=findModels;
+  $('apiPick').onchange=e=>{formToApi();dCur=+e.target.value;apiToForm();};
+  $('apiAdd').onclick=()=>{formToApi();draft.push(newApi());dCur=draft.length-1;apiToForm();$('a_key').focus();};
+  $('apiMain').onclick=()=>{formToApi();dActive=draft[dCur].id;fillPick();toast('"'+draft[dCur].label+'" is now the main API.');};
+  $('apiDel').onclick=()=>{
+    const gone=draft[dCur];
+    if(draft.length>1)draft.splice(dCur,1);else draft=[newApi()];
+    dCur=Math.min(dCur,draft.length-1);
+    if(!draft.some(a=>a.id===dActive)||gone.id===dActive)dActive=draft[0].id;
+    apiToForm();
+  };
+  $('a_provider').onchange=provChanged;
+  $('a_key').addEventListener('change',guessProv);
+  $('a_key').addEventListener('paste',()=>setTimeout(guessProv,0));
+  $('apiSel').onchange=e=>{S.settings.active=e.target.value;delete cool[e.target.value];save();};
   $('sendBtn').onclick=()=>send(false);
   $('briefBtn').onclick=()=>brief();
   $('focusBtn').onclick=()=>{if(S.focus)stopFocus();else startFocus(25);};
@@ -901,13 +1220,8 @@ function boot(){
     }
   });
   ['fileInp','capInp'].forEach(id=>{$(id).onchange=async e=>{const list=[...e.target.files];e.target.value='';await addFiles(list);};});
-  $('detectBtn').onclick=async()=>{
-    S.settings.key=$('s_key').value.trim();
-    if(await detectModels()){$('s_smart').value=S.settings.smart;$('s_fast').value=S.settings.fast;toast('Models updated.');}
-    else toast('Could not list models. Check the key.');
-  };
   $('exportBtn').onclick=()=>{
-    const d=JSON.parse(JSON.stringify(S,(k,v)=>k==='inlineData'?undefined:v));d.settings.key='';
+    const d=JSON.parse(JSON.stringify(S,(k,v)=>k==='inlineData'?undefined:v));d.settings.apis=[];d.settings.active='';
     const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));
     a.download='amar-ai-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   };
@@ -917,8 +1231,9 @@ function boot(){
     try{
       const d=JSON.parse(await f.text());
       if(!d||!Array.isArray(d.chats))throw new Error('bad file');
-      const key=S.settings.key;
-      S={...S,...d};normalize();if(!S.settings.key)S.settings.key=key;
+      const apis=S.settings.apis,active=S.settings.active;
+      S={...S,...d};normalize();
+      if(!hasKey()){S.settings.apis=apis;S.settings.active=active;}
       save();$('modal').hidden=true;renderAll();toast('Backup restored.');
     }catch(err){toast('That file is not a valid backup.');}
   };
@@ -927,7 +1242,7 @@ function boot(){
   renderAll();setState('idle');tick();
   setInterval(tick,20000);setInterval(updateFocus,1000);
   if(S.settings.wake)startRec();
-  if(S.settings.autoBrief&&S.settings.key&&S.lastBrief!==today())brief();
+  if(S.settings.autoBrief&&hasKey()&&S.lastBrief!==today())brief();
 }
 boot();
 </script>
