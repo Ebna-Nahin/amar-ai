@@ -6,244 +6,543 @@
 <meta name="theme-color" content="#0f766e">
 <title>Amar AI</title>
 <style>
-:root{--bg:#f6f7f6;--card:#fff;--text:#1c2422;--muted:#66736f;--line:#dde3e0;--main:#0f766e;--user:#d9efeb}
+:root{--bg:#f6f7f6;--card:#fff;--text:#1c2422;--muted:#5f6c68;--line:#dde3e0;--main:#0f766e;--user:#d9efeb}
 @media(prefers-color-scheme:dark){:root{--bg:#121716;--card:#1c2321;--text:#e8eeec;--muted:#97a5a0;--line:#2e3835;--main:#23857a;--user:#1f4540}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,"Noto Sans Bengali",sans-serif}
-header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
-header h1{flex:1;margin:0;font-size:18px}
-button,.btn{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+body{margin:0;height:100vh;height:100dvh;display:flex;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,"Noto Sans Bengali",sans-serif}
+button,.btn,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
 .primary{background:var(--main);border-color:var(--main);color:#fff}
-button:disabled{opacity:.5}
+aside{width:250px;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--card);border-right:1px solid var(--line)}
+#chats{flex:1;overflow-y:auto}
+.item{display:flex;border-radius:10px}
+.item.on{background:var(--user)}
+.item button{border:0;background:transparent}
+.item .open{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .del{color:var(--muted)}
+section{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{flex:1;min-width:0;margin:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menuBtn{display:none}
 #chat{flex:1;overflow-y:auto;padding:16px}
-.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.msg{padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%}
-.user{align-self:flex-end;background:var(--user)}
+#list{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.msg{padding:10px 14px;border-radius:14px;overflow-wrap:anywhere;max-width:94%}
+.user{align-self:flex-end;background:var(--user);white-space:pre-wrap}
 .model{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
-.info{color:var(--muted);text-align:center;margin:30px 10px}
-.error{align-self:center;color:#b3261e;background:#fdecea;padding:10px 14px;border-radius:10px;overflow-wrap:anywhere}
-pre{white-space:pre;overflow-x:auto;background:#111816;color:#e8eeec;padding:12px;border-radius:10px;margin:6px 0;font-size:14px}
+.msg p{margin:0 0 10px}
+.msg h3{font-size:17px;margin:14px 0 6px}
+.msg hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.msg a{color:var(--main)}
+.list{margin:0 0 10px}
+.li{display:flex;gap:8px}
+.li div{min-width:0}
+.scroll{overflow-x:auto;margin:0 0 10px}
+table{border-collapse:collapse;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.code{position:relative;margin:0 0 10px}
+.code .copy{position:absolute;top:6px;right:6px;font-size:13px;padding:2px 8px}
+pre{margin:0;overflow-x:auto;background:#111816;color:#e8eeec;padding:40px 12px 12px;border-radius:10px;font-size:14px}
 code{font-family:ui-monospace,monospace}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.meta button{font-size:13px;padding:2px 8px}
+.empty{color:var(--muted);text-align:center;margin:40px 10px}
+.error{align-self:center;color:#b3261e;background:#fdecea;padding:10px 14px;border-radius:10px;overflow-wrap:anywhere}
 footer{background:var(--card);border-top:1px solid var(--line);padding:10px}
-.row{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
-textarea{flex:1;min-width:0;resize:none;max-height:140px}
-textarea,input[type=text],input[type=password]{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
-.note{max-width:760px;margin:0 auto 8px;font-size:14px;color:var(--muted)}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);width:min(420px,92vw)}
+.row{max-width:780px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.note{max-width:780px;margin:0 auto 8px;font-size:14px;color:var(--muted)}
+textarea,input[type=text],input[type=password]{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#box{flex:1;min-width:0;resize:none;max-height:160px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);width:min(460px,92vw)}
 dialog label{display:block;margin:12px 0 4px}
-dialog input{width:100%}
+dialog input,dialog textarea,dialog select{width:100%}
 dialog p{font-size:14px;color:var(--muted)}
+#shade{display:none}
+@media(max-width:760px){
+  #menuBtn{display:block}
+  aside{position:fixed;inset:0 auto 0 0;z-index:2;visibility:hidden;transform:translateX(-100%);transition:transform .2s}
+  body.menu aside{visibility:visible;transform:none}
+  body.menu #shade{display:block;position:fixed;inset:0;z-index:1;background:#0008}
+  .row{flex-wrap:wrap}
+  #box{flex-basis:100%;order:-1}
+  #sendBtn{margin-left:auto}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1 id="title">Amar AI</h1>
-  <button id="newBtn">New chat</button>
+<aside>
+  <button class="primary" id="newBtn">New chat</button>
+  <div id="chats"></div>
   <button id="setBtn">Settings</button>
-</header>
+</aside>
+<div id="shade"></div>
 
-<main id="chat"><div class="wrap" id="list"></div></main>
-
-<footer>
-  <div class="note" id="photoNote" hidden>Chobi add hoyeche. <button id="photoDel">Remove</button></div>
-  <div class="row">
-    <label class="btn" for="photoInput">Photo</label>
-    <input type="file" id="photoInput" accept="image/*" hidden>
-    <textarea id="box" rows="1" placeholder="Kichu likho..." aria-label="Message"></textarea>
-    <button class="primary" id="sendBtn">Send</button>
-  </div>
-</footer>
+<section>
+  <header>
+    <button id="menuBtn">Menu</button>
+    <h1 id="title">Amar AI</h1>
+    <select id="mode" aria-label="Mode">
+      <option value="smart">Smart</option>
+      <option value="fast">Fast</option>
+    </select>
+  </header>
+  <main id="chat"><div id="list"></div></main>
+  <footer>
+    <div class="note" id="fileNote" hidden><span id="fileNames"></span> <button id="fileDel">Remove</button></div>
+    <div class="row">
+      <label class="btn" for="fileInput">File</label>
+      <input type="file" id="fileInput" accept="image/*,application/pdf" multiple hidden>
+      <button id="micBtn">Voice</button>
+      <textarea id="box" rows="1" placeholder="Kichu likho..." aria-label="Message"></textarea>
+      <button class="primary" id="sendBtn">Send</button>
+    </div>
+  </footer>
+</section>
 
 <dialog id="settings">
   <h2 style="margin:0">Settings</h2>
   <label for="nameInput">App er naam</label>
   <input type="text" id="nameInput" maxlength="30">
+  <label for="langInput">Uttor er bhasha</label>
+  <select id="langInput">
+    <option value="auto">Auto (ami jemne likhi)</option>
+    <option value="banglish">Banglish</option>
+    <option value="bangla">Bangla</option>
+    <option value="english">English</option>
+  </select>
+  <label for="aboutInput">Tomar somporke (AI mone rakhbe)</label>
+  <textarea id="aboutInput" rows="3" maxlength="1500" placeholder="Jemon: ami student, shohoj kore bujhiye dio"></textarea>
   <label for="keyInput">Gemini API key</label>
   <input type="password" id="keyInput" autocomplete="off">
-  <p>Key ta shudhu ei browser e save thake.</p>
+  <p>Key ar chat shudhu ei browser e save thake.</p>
   <button class="primary" id="saveBtn">Save</button>
   <button id="closeBtn">Close</button>
 </dialog>
 
 <script>
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const API = "https://generativelanguage.googleapis.com/v1beta/models/";
+const ORDER = {
+  smart: ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+  fast: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+};
 const el = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
 };
+const blank = () => ({ id: Date.now(), messages: [] });
 
 let apiKey = store.get("ai_key", "");
 let appName = store.get("ai_name", "Amar AI");
-let messages = store.get("ai_chat", []);
-let photoData = null;
-let busy = false;
+let lang = store.get("ai_lang", "auto");
+let about = store.get("ai_about", "");
+let mode = store.get("ai_mode", "smart");
+let chats = store.get("ai_chats", null);
+if (!Array.isArray(chats)) {
+  const old = store.get("ai_chat", []);
+  chats = Array.isArray(old) && old.length ? [{ id: 1, messages: old }] : [];
+}
+let cur = chats[0] || blank();
+let attached = [];
+let busy = false, stopped = false, active = null, rec = null;
+const resting = {};
 
-const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/* ---------- lekha shajano ---------- */
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-function format(text) {
-  const blocks = [];
-  let s = esc(text).replace(/`{3}[^\n]*\n([\s\S]*?)`{3}/g, (_, c) => {
-    blocks.push(c);
-    return "\u0000" + (blocks.length - 1) + "\u0000";
-  });
-  s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>")
-       .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
-       .replace(/^#{1,6} (.+)$/gm, "<b>$1</b>")
-       .replace(/^[ \t]*[*-] /gm, "• ");
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => "<pre>" + blocks[i] + "</pre>");
+function inline(s) {
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0001" + (codes.length - 1) + "\u0001"; });
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+       .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+       .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+  return s.replace(/\u0001(\d+)\u0001/g, (_, i) => "<code>" + codes[i] + "</code>");
 }
 
-function addBubble(cls, html) {
+function md(text) {
+  const lines = esc(text).replace(/\r/g, "").split("\n");
+  const isFence = l => /^\s*`{3}/.test(l);
+  const isList = l => /^\s*([-*•]|\d+[.)])\s+/.test(l);
+  const isRow = l => /^\s*\|.*\|\s*$/.test(l);
+  const isHead = l => /^#{1,6}\s+\S/.test(l);
+  const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim()));
+  let out = "", i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    if (isFence(l)) {
+      const code = [];
+      i++;
+      while (i < lines.length && !isFence(lines[i])) code.push(lines[i++]);
+      i++;
+      out += '<div class="code"><button type="button" class="copy">Copy</button><pre><code>' + code.join("\n") + "</code></pre></div>";
+    } else if (isRow(l) && /^[\s|:-]*-[\s|:-]*$/.test(lines[i + 1] || "")) {
+      out += '<div class="scroll"><table><tr>' + cells(l).map(c => "<th>" + c + "</th>").join("") + "</tr>";
+      i += 2;
+      while (i < lines.length && isRow(lines[i])) {
+        out += "<tr>" + cells(lines[i++]).map(c => "<td>" + c + "</td>").join("") + "</tr>";
+      }
+      out += "</table></div>";
+    } else if (isHead(l)) {
+      out += "<h3>" + inline(l.replace(/^#+\s+/, "")) + "</h3>";
+      i++;
+    } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) {
+      out += "<hr>";
+      i++;
+    } else if (isList(l)) {
+      out += '<div class="list">';
+      while (i < lines.length && isList(lines[i])) {
+        const p = lines[i++].match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/);
+        const pad = Math.min(3, Math.floor(p[1].length / 2)) * 18;
+        out += '<div class="li" style="margin-left:' + pad + 'px"><span>' + (/\d/.test(p[2]) ? p[2] : "•") + "</span><div>" + inline(p[3]) + "</div></div>";
+      }
+      out += "</div>";
+    } else {
+      const para = [inline(lines[i++])];
+      while (i < lines.length && lines[i].trim() && !isList(lines[i]) && !isFence(lines[i]) && !isHead(lines[i]) && !isRow(lines[i])) {
+        para.push(inline(lines[i++]));
+      }
+      out += "<p>" + para.join("<br>") + "</p>";
+    }
+  }
+  return out;
+}
+
+/* ---------- screen ---------- */
+const textOf = m => m.parts.find(p => p.text)?.text || "";
+const scrollDown = () => { el("chat").scrollTop = el("chat").scrollHeight; };
+
+function addDiv(cls, text) {
   const d = document.createElement("div");
   d.className = cls;
-  d.innerHTML = html;
+  d.textContent = text;
   el("list").appendChild(d);
-  el("chat").scrollTop = el("chat").scrollHeight;
   return d;
+}
+
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+  catch { btn.textContent = "Copy holo na"; }
+  setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+}
+
+function drawChats() {
+  el("chats").innerHTML = "";
+  for (const c of chats) {
+    const first = c.messages.find(m => m.role === "user");
+    const item = document.createElement("div");
+    item.className = "item" + (c === cur ? " on" : "");
+    const open = document.createElement("button");
+    open.className = "open";
+    open.textContent = first ? textOf(first).slice(0, 60) : "New chat";
+    open.onclick = () => { if (!busy) { cur = c; closeMenu(); render(); } };
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "×";
+    del.setAttribute("aria-label", "Delete chat");
+    del.onclick = () => {
+      if (busy || !confirm("Ei chat ta muche felbo?")) return;
+      chats = chats.filter(x => x !== c);
+      if (cur === c) cur = chats[0] || blank();
+      persist();
+      render();
+    };
+    item.append(open, del);
+    el("chats").appendChild(item);
+  }
 }
 
 function render() {
   el("title").textContent = appName;
   document.title = appName;
   el("list").innerHTML = "";
-  if (!messages.length) {
-    addBubble("info", apiKey ? "Ki jante chao? Niche likho." : "Prothome Settings e giye API key dao.");
+  if (!cur.messages.length) {
+    addDiv("empty", apiKey ? "Ki jante chao? Niche likho." : "Prothome Settings e giye API key dao.");
   }
-  for (const m of messages) {
-    const text = m.parts.map(p => p.text || "").join("");
-    const hasPhoto = m.parts.some(p => p.inline_data);
-    addBubble("msg " + m.role, (hasPhoto ? "[Photo] " : "") + format(text));
+  for (const m of cur.messages) {
+    const text = textOf(m);
+    if (m.role === "user") {
+      addDiv("msg user", (m.files?.length ? "[" + m.files.join(", ") + "]\n" : "") + text);
+      continue;
+    }
+    const d = addDiv("msg model", "");
+    d.innerHTML = md(text) + '<div class="meta"><button type="button" class="copyAll">Copy</button><span></span></div>';
+    d.querySelector(".copyAll").onclick = e => copyText(text, e.target);
+    d.querySelector(".meta span").textContent = m.model || "";
   }
+  drawChats();
+  scrollDown();
 }
 
-function saveChat() {
-  store.set("ai_chat", messages.map(m => ({ role: m.role, parts: m.parts.filter(p => p.text) })));
+function persist() {
+  let clean = chats.slice(0, 60).map(c => ({
+    id: c.id,
+    messages: c.messages.map(m => ({ ...m, parts: m.parts.filter(p => p.text) }))
+  }));
+  while (!store.set("ai_chats", clean) && clean.length > 1) clean = clean.slice(0, -1);
 }
 
-async function askAI() {
-  let lastError = "";
-  for (const model of MODELS) {
-    let res;
+/* ---------- AI ---------- */
+function systemText(last) {
+  const rules = {
+    bangla: "Reply in Bangla, written in Bangla script.",
+    banglish: "Reply in Banglish: Bangla language written only with English (Latin) letters, like 'ami bhalo achi'. Do not use Bangla script.",
+    english: "Reply in English."
+  };
+  let rule = rules[lang];
+  if (!rule) {
+    rule = /[\u0980-\u09FF]/.test(last)
+      ? rules.bangla
+      : "The latest message uses Latin letters. If it is English, reply in English. If it is Bangla words in Latin letters (Banglish), then: " + rules.banglish;
+  }
+  return "You are " + appName + ", a skilled, careful and friendly AI assistant. Today is " + new Date().toDateString() + ".\n" +
+    "LANGUAGE RULE: " + rule + " Earlier messages in the chat may use another script; ignore that. Only break this rule if the user asks for text in another language or script.\n" +
+    "Answer the question first, then give the details that matter. For maths, code and hard problems, work carefully and check the result. " +
+    "Use lists or tables only when they make things clearer. Never invent facts, links or numbers. " +
+    "You cannot search the web. For news, prices or anything recent, say that your information may be old." +
+    (about ? "\nAbout the user: " + about : "");
+}
+
+async function callModel(model, last, onText, signal) {
+  let history = cur.messages.slice(-20);
+  while (history.length && history[0].role !== "user") history = history.slice(1);
+  const res = await fetch(API + model + ":streamGenerateContent?alt=sse", {
+    method: "POST",
+    signal,
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: systemText(last) }] },
+      contents: history.map(m => ({ role: m.role, parts: m.parts }))
+    })
+  });
+  if (!res.ok) {
+    const raw = await res.text().catch(() => "");
+    let info = "Error " + res.status;
+    try { const j = JSON.parse(raw); info = (Array.isArray(j) ? j[0] : j).error.message; } catch {}
+    throw Object.assign(new Error(info), { status: res.status, daily: raw.includes("PerDay") });
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "", text = "";
+  const read = line => {
+    if (!line.startsWith("data:")) return;
+    let d;
+    try { d = JSON.parse(line.slice(5)); } catch { return; }
+    if (d.error) throw Object.assign(new Error(d.error.message || "Error"), { status: d.error.code || 500 });
+    for (const p of d.candidates?.[0]?.content?.parts || []) if (p.text && !p.thought) text += p.text;
+    if (text) onText(text);
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop();
+    lines.forEach(read);
+  }
+  read(buffer);
+  return text;
+}
+
+async function ask(last, onText) {
+  let problem = "Shob free model er limit ekhon shesh. Ektu pore abar try koro.";
+  for (const model of ORDER[mode] || ORDER.smart) {
+    if ((resting[model] || 0) > Date.now()) continue;
+    const ctrl = new AbortController();
+    active = ctrl;
+    let got = "";
+    const timer = setTimeout(() => ctrl.abort(), 45000);
     try {
-      res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text:
-            "You are " + appName + ", a friendly and honest AI assistant. Reply in the same language and script the user writes in (Bangla, Banglish or English). Explain things simply. If you are not sure, say so." }] },
-          contents: messages.slice(-21)
-        })
-      });
-    } catch {
-      throw new Error("Connect hocche na. Internet check koro.");
+      const text = await callModel(model, last, t => { clearTimeout(timer); got = t; onText(t); }, ctrl.signal);
+      if (text.trim()) return { text, model };
+      problem = "AI khali uttor diyeche. Onnovabe likhe try koro.";
+    } catch (e) {
+      if (stopped) return { text: got, model };
+      if (got) return { text: got + "\n\n(Majhpothe connection kete geche.)", model };
+      if (e.name === "AbortError") {
+        resting[model] = Date.now() + 600000;
+        problem = "AI onek deri korche. Fast mode e try koro.";
+      } else if (e.status === 429) {
+        resting[model] = Date.now() + (e.daily ? 10800000 : 60000);
+        problem = "Free limit shesh. Ektu pore abar try koro.";
+      } else if (e.status === 404 || e.status >= 500) {
+        resting[model] = Date.now() + 300000;
+        problem = "AI ekhon busy. Ektu pore try koro. (" + e.message + ")";
+      } else if (e.status) {
+        throw new Error("Kaj holo na. Settings e API key check koro. (" + e.message + ")");
+      } else {
+        throw new Error("Connect hocche na. Internet check koro.");
+      }
+    } finally {
+      clearTimeout(timer);
     }
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) {
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const text = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
-      if (text) return text;
-      throw new Error("AI uttor dey ni. Onnovabe likhe try koro.");
-    }
-    const detail = data.error?.message || "Error " + res.status;
-    if (res.status === 429) lastError = "Free limit shesh. Ektu pore abar try koro.";
-    else if ([404, 500, 503].includes(res.status)) lastError = "AI ekhon busy ba model nai: " + detail;
-    else throw new Error("API key thik ache kina Settings e dekho. (" + detail + ")");
   }
-  throw new Error(lastError);
+  throw new Error(problem);
 }
 
 async function send() {
-  const typed = el("box").value.trim();
-  if (busy || (!typed && !photoData)) return;
+  if (busy) { stopped = true; active?.abort(); return; }
+  const box = el("box"), typed = box.value.trim(), files = attached;
+  if (!typed && !files.length) return;
   if (!apiKey) { openSettings(); return; }
 
-  const sentPhoto = photoData;
-  const parts = [{ text: typed || "Ei chobi te ki ache bolo." }];
-  if (sentPhoto) parts.push({ inline_data: { mime_type: "image/jpeg", data: sentPhoto } });
-  messages.push({ role: "user", parts });
-  el("box").value = "";
-  setPhoto(null);
+  const text = typed || "Ei file ta dekhe bolo ki ache.";
+  const chat = cur;
+  chat.messages.push({
+    role: "user",
+    parts: [{ text }, ...files.map(f => ({ inline_data: { mime_type: f.mime, data: f.data } }))],
+    files: files.map(f => f.name)
+  });
+  chats = [chat, ...chats.filter(c => c !== chat)];
+  box.value = "";
+  setFiles([]);
   resize();
+  busy = true;
+  stopped = false;
+  el("sendBtn").textContent = "Stop";
   render();
 
-  busy = true;
-  el("sendBtn").disabled = true;
-  addBubble("msg model", "Bhabchi...");
+  const live = addDiv("msg model", "Bhabchi...");
+  scrollDown();
+  let latest = "", waiting = false, error = "";
+  const show = t => {
+    latest = t;
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => {
+      waiting = false;
+      if (!live.isConnected) return;
+      const c = el("chat"), near = c.scrollHeight - c.scrollTop - c.clientHeight < 120;
+      live.innerHTML = md(latest);
+      if (near) scrollDown();
+    });
+  };
   try {
-    const answer = await askAI();
-    messages.push({ role: "model", parts: [{ text: answer }] });
-    saveChat();
-    render();
-  } catch (err) {
-    messages.pop();
-    render();
-    el("box").value = typed;
-    setPhoto(sentPhoto);
+    const r = await ask(text, show);
+    if (r.text.trim()) chat.messages.push({ role: "model", parts: [{ text: r.text }], model: r.model });
+    else error = "Bondho kora hoyeche.";
+  } catch (e) {
+    error = e.message;
+  }
+  if (error) {
+    chat.messages.pop();
+    if (!chat.messages.length) chats = chats.filter(c => c !== chat);
+    if (!box.value) box.value = typed;
+    setFiles(files);
     resize();
-    addBubble("error", esc(err.message));
   }
   busy = false;
-  el("sendBtn").disabled = false;
+  el("sendBtn").textContent = "Send";
+  persist();
+  render();
+  if (error) { addDiv("error", error); scrollDown(); }
 }
 
-function setPhoto(data) {
-  photoData = data;
-  el("photoNote").hidden = !data;
+/* ---------- file, voice, button ---------- */
+function setFiles(files) {
+  attached = files;
+  el("fileNote").hidden = !files.length;
+  el("fileNames").textContent = files.map(f => f.name).join(", ");
 }
+
+const toBase64 = file => new Promise((ok, bad) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.split(",")[1]);
+  r.onerror = bad;
+  r.readAsDataURL(file);
+});
+
+async function readFile(file) {
+  if (file.type === "application/pdf") {
+    if (file.size > 10 * 1024 * 1024) throw new Error("PDF 10 MB er kom hote hobe.");
+    return { name: file.name, mime: file.type, data: await toBase64(file) };
+  }
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1536 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return { name: file.name, mime: "image/jpeg", data: c.toDataURL("image/jpeg", 0.85).split(",")[1] };
+}
+
+el("fileInput").onchange = async e => {
+  const picked = [...e.target.files].slice(0, 4);
+  e.target.value = "";
+  const ready = [];
+  for (const f of picked) {
+    try { ready.push(await readFile(f)); }
+    catch (err) { alert(f.name + " khola gelo na. " + (err.message || "")); }
+  }
+  if (ready.length) setFiles(ready);
+};
+
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+el("micBtn").hidden = !Speech;
+el("micBtn").onclick = () => {
+  if (rec) { rec.stop(); return; }
+  rec = new Speech();
+  rec.lang = lang === "english" ? "en-US" : "bn-BD";
+  rec.onresult = e => {
+    el("box").value = (el("box").value + " " + e.results[0][0].transcript).trim();
+    resize();
+  };
+  rec.onerror = e => { if (e.error === "not-allowed") alert("Browser e microphone allow koro."); };
+  rec.onend = () => { rec = null; el("micBtn").textContent = "Voice"; };
+  rec.start();
+  el("micBtn").textContent = "Shunchi...";
+};
 
 function resize() {
   const b = el("box");
   b.style.height = "auto";
-  b.style.height = Math.min(b.scrollHeight + 2, 140) + "px";
+  b.style.height = Math.min(b.scrollHeight + 2, 160) + "px";
 }
 
+function closeMenu() { document.body.classList.remove("menu"); }
+
 function openSettings() {
+  closeMenu();
   el("nameInput").value = appName;
+  el("langInput").value = lang;
+  el("aboutInput").value = about;
   el("keyInput").value = apiKey;
   el("settings").showModal();
 }
 
-el("photoInput").onchange = async e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const img = await createImageBitmap(file);
-    const k = Math.min(1, 1024 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * k);
-    c.height = Math.round(img.height * k);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    setPhoto(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
-  } catch {
-    alert("Ei chobi ta khola jacche na.");
-  }
-  e.target.value = "";
-};
-
-el("photoDel").onclick = () => setPhoto(null);
-el("sendBtn").onclick = send;
-el("setBtn").onclick = openSettings;
-el("closeBtn").onclick = () => el("settings").close();
 el("saveBtn").onclick = () => {
-  apiKey = el("keyInput").value.trim();
   appName = el("nameInput").value.trim() || "Amar AI";
-  store.set("ai_key", apiKey);
+  lang = el("langInput").value;
+  about = el("aboutInput").value.trim();
+  apiKey = el("keyInput").value.trim();
   store.set("ai_name", appName);
+  store.set("ai_lang", lang);
+  store.set("ai_about", about);
+  store.set("ai_key", apiKey);
   el("settings").close();
   if (!busy) render();
 };
+el("closeBtn").onclick = () => el("settings").close();
+el("setBtn").onclick = openSettings;
+el("menuBtn").onclick = () => document.body.classList.add("menu");
+el("shade").onclick = closeMenu;
 el("newBtn").onclick = () => {
   if (busy) return;
-  if (messages.length && !confirm("Ei chat muche notun shuru korbo?")) return;
-  messages = [];
-  saveChat();
+  cur = blank();
+  closeMenu();
   render();
+  el("box").focus();
+};
+el("fileDel").onclick = () => setFiles([]);
+el("sendBtn").onclick = send;
+el("mode").value = mode;
+el("mode").onchange = e => { mode = e.target.value; store.set("ai_mode", mode); };
+el("list").onclick = e => {
+  const b = e.target.closest(".copy");
+  if (b) copyText(b.nextElementSibling.textContent, b);
 };
 el("box").oninput = resize;
 el("box").onkeydown = e => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !busy && matchMedia("(pointer:fine)").matches) {
     e.preventDefault();
     send();
   }
