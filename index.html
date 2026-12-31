@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#121716;--card:#1c2321;--text:#e8eeec;--muted:#97a5a0;--line:#2e3835;--main:#23857a;--user:#1f4540}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;height:100vh;height:100dvh;display:flex;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,"Noto Sans Bengali",sans-serif}
+body{margin:0;height:100vh;height:100dvh;display:flex;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,"Noto Sans","Noto Sans Bengali",sans-serif}
 button,.btn,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
 .primary{background:var(--main);border-color:var(--main);color:#fff}
 aside{width:250px;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--card);border-right:1px solid var(--line)}
@@ -18,7 +18,7 @@ aside{width:250px;flex:none;display:flex;flex-direction:column;gap:10px;padding:
 .item{display:flex;border-radius:10px}
 .item.on{background:var(--user)}
 .item button{border:0;background:transparent}
-.item .open{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .open{flex:1;min-width:0;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .del{color:var(--muted)}
 section{flex:1;min-width:0;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -35,15 +35,15 @@ header h1{flex:1;min-width:0;margin:0;font-size:18px;overflow:hidden;text-overfl
 .msg a{color:var(--main)}
 .list{margin:0 0 10px}
 .li{display:flex;gap:8px}
-.li div{min-width:0}
+.li div{min-width:0;flex:1}
 .scroll{overflow-x:auto;margin:0 0 10px}
 table{border-collapse:collapse;font-size:15px}
-th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:start;vertical-align:top}
 .code{position:relative;margin:0 0 10px}
 .code .copy{position:absolute;top:6px;right:6px;font-size:13px;padding:2px 8px}
 pre{margin:0;overflow-x:auto;background:#111816;color:#e8eeec;padding:40px 12px 12px;border-radius:10px;font-size:14px}
 code{font-family:ui-monospace,monospace}
-.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .meta button{font-size:13px;padding:2px 8px}
 .empty{color:var(--muted);text-align:center;margin:40px 10px}
 .error{align-self:center;color:#b3261e;background:#fdecea;padding:10px 14px;border-radius:10px;overflow-wrap:anywhere}
@@ -92,7 +92,7 @@ dialog p{font-size:14px;color:var(--muted)}
       <label class="btn" for="fileInput">File</label>
       <input type="file" id="fileInput" accept="image/*,application/pdf" multiple hidden>
       <button id="micBtn">Voice</button>
-      <textarea id="box" rows="1" placeholder="Kichu likho..." aria-label="Message"></textarea>
+      <textarea id="box" rows="1" dir="auto" placeholder="Ask anything, in any language" aria-label="Message"></textarea>
       <button class="primary" id="sendBtn">Send</button>
     </div>
   </footer>
@@ -100,20 +100,39 @@ dialog p{font-size:14px;color:var(--muted)}
 
 <dialog id="settings">
   <h2 style="margin:0">Settings</h2>
-  <label for="nameInput">App er naam</label>
+  <label for="nameInput">App name</label>
   <input type="text" id="nameInput" maxlength="30">
-  <label for="langInput">Uttor er bhasha</label>
-  <select id="langInput">
-    <option value="auto">Auto (ami jemne likhi)</option>
-    <option value="banglish">Banglish</option>
-    <option value="bangla">Bangla</option>
-    <option value="english">English</option>
+  <label for="langInput">Reply language</label>
+  <input type="text" id="langInput" list="langs" maxlength="40" placeholder="Auto: same language I write in">
+  <datalist id="langs">
+    <option value="English"><option value="Bangla"><option value="Banglish"><option value="Hindi"><option value="Hinglish">
+    <option value="Urdu"><option value="Arabic"><option value="Spanish"><option value="French"><option value="German">
+    <option value="Portuguese"><option value="Russian"><option value="Turkish"><option value="Indonesian">
+    <option value="Chinese"><option value="Japanese"><option value="Korean">
+  </datalist>
+  <label for="voiceInput">Voice typing language</label>
+  <select id="voiceInput">
+    <option value="bn-BD">Bangla</option>
+    <option value="en-US">English</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="ur-PK">Urdu</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="de-DE">German</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="ru-RU">Russian</option>
+    <option value="tr-TR">Turkish</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="ko-KR">Korean</option>
   </select>
-  <label for="aboutInput">Tomar somporke (AI mone rakhbe)</label>
-  <textarea id="aboutInput" rows="3" maxlength="1500" placeholder="Jemon: ami student, shohoj kore bujhiye dio"></textarea>
+  <label for="aboutInput">About you (the AI will remember this)</label>
+  <textarea id="aboutInput" rows="3" dir="auto" maxlength="1500" placeholder="Example: I am a student. Explain things simply."></textarea>
   <label for="keyInput">Gemini API key</label>
   <input type="password" id="keyInput" autocomplete="off">
-  <p>Key ar chat shudhu ei browser e save thake.</p>
+  <p>Your key and chats are saved only in this browser.</p>
   <button class="primary" id="saveBtn">Save</button>
   <button id="closeBtn">Close</button>
 </dialog>
@@ -133,9 +152,11 @@ const blank = () => ({ id: Date.now(), messages: [] });
 
 let apiKey = store.get("ai_key", "");
 let appName = store.get("ai_name", "Amar AI");
-let lang = store.get("ai_lang", "auto");
+let lang = store.get("ai_lang", "");
+let voice = store.get("ai_voice", "bn-BD");
 let about = store.get("ai_about", "");
 let mode = store.get("ai_mode", "smart");
+if (/^auto$/i.test(lang)) lang = "";
 let chats = store.get("ai_chats", null);
 if (!Array.isArray(chats)) {
   const old = store.get("ai_chat", []);
@@ -146,7 +167,7 @@ let attached = [];
 let busy = false, stopped = false, active = null, rec = null;
 const resting = {};
 
-/* ---------- lekha shajano ---------- */
+/* ---------- text formatting ---------- */
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function inline(s) {
@@ -176,14 +197,14 @@ function md(text) {
       i++;
       out += '<div class="code"><button type="button" class="copy">Copy</button><pre><code>' + code.join("\n") + "</code></pre></div>";
     } else if (isRow(l) && /^[\s|:-]*-[\s|:-]*$/.test(lines[i + 1] || "")) {
-      out += '<div class="scroll"><table><tr>' + cells(l).map(c => "<th>" + c + "</th>").join("") + "</tr>";
+      out += '<div class="scroll"><table dir="auto"><tr>' + cells(l).map(c => '<th dir="auto">' + c + "</th>").join("") + "</tr>";
       i += 2;
       while (i < lines.length && isRow(lines[i])) {
-        out += "<tr>" + cells(lines[i++]).map(c => "<td>" + c + "</td>").join("") + "</tr>";
+        out += "<tr>" + cells(lines[i++]).map(c => '<td dir="auto">' + c + "</td>").join("") + "</tr>";
       }
       out += "</table></div>";
     } else if (isHead(l)) {
-      out += "<h3>" + inline(l.replace(/^#+\s+/, "")) + "</h3>";
+      out += '<h3 dir="auto">' + inline(l.replace(/^#+\s+/, "")) + "</h3>";
       i++;
     } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) {
       out += "<hr>";
@@ -193,7 +214,7 @@ function md(text) {
       while (i < lines.length && isList(lines[i])) {
         const p = lines[i++].match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/);
         const pad = Math.min(3, Math.floor(p[1].length / 2)) * 18;
-        out += '<div class="li" style="margin-left:' + pad + 'px"><span>' + (/\d/.test(p[2]) ? p[2] : "•") + "</span><div>" + inline(p[3]) + "</div></div>";
+        out += '<div class="li" dir="auto" style="margin-inline-start:' + pad + 'px"><span>' + (/\d/.test(p[2]) ? p[2] : "•") + "</span><div>" + inline(p[3]) + "</div></div>";
       }
       out += "</div>";
     } else {
@@ -201,7 +222,7 @@ function md(text) {
       while (i < lines.length && lines[i].trim() && !isList(lines[i]) && !isFence(lines[i]) && !isHead(lines[i]) && !isRow(lines[i])) {
         para.push(inline(lines[i++]));
       }
-      out += "<p>" + para.join("<br>") + "</p>";
+      out += '<p dir="auto">' + para.join("<br>") + "</p>";
     }
   }
   return out;
@@ -214,6 +235,7 @@ const scrollDown = () => { el("chat").scrollTop = el("chat").scrollHeight; };
 function addDiv(cls, text) {
   const d = document.createElement("div");
   d.className = cls;
+  d.dir = "auto";
   d.textContent = text;
   el("list").appendChild(d);
   return d;
@@ -221,7 +243,7 @@ function addDiv(cls, text) {
 
 async function copyText(text, btn) {
   try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
-  catch { btn.textContent = "Copy holo na"; }
+  catch { btn.textContent = "Copy failed"; }
   setTimeout(() => { btn.textContent = "Copy"; }, 1500);
 }
 
@@ -233,6 +255,7 @@ function drawChats() {
     item.className = "item" + (c === cur ? " on" : "");
     const open = document.createElement("button");
     open.className = "open";
+    open.dir = "auto";
     open.textContent = first ? textOf(first).slice(0, 60) : "New chat";
     open.onclick = () => { if (!busy) { cur = c; closeMenu(); render(); } };
     const del = document.createElement("button");
@@ -240,7 +263,7 @@ function drawChats() {
     del.textContent = "×";
     del.setAttribute("aria-label", "Delete chat");
     del.onclick = () => {
-      if (busy || !confirm("Ei chat ta muche felbo?")) return;
+      if (busy || !confirm("Delete this chat?")) return;
       chats = chats.filter(x => x !== c);
       if (cur === c) cur = chats[0] || blank();
       persist();
@@ -256,19 +279,21 @@ function render() {
   document.title = appName;
   el("list").innerHTML = "";
   if (!cur.messages.length) {
-    addDiv("empty", apiKey ? "Ki jante chao? Niche likho." : "Prothome Settings e giye API key dao.");
+    addDiv("empty", apiKey ? "What would you like to know?" : "Open Settings and add your API key to start.");
   }
-  for (const m of cur.messages) {
+  cur.messages.forEach((m, i) => {
     const text = textOf(m);
     if (m.role === "user") {
       addDiv("msg user", (m.files?.length ? "[" + m.files.join(", ") + "]\n" : "") + text);
-      continue;
+      return;
     }
     const d = addDiv("msg model", "");
-    d.innerHTML = md(text) + '<div class="meta"><button type="button" class="copyAll">Copy</button><span></span></div>';
+    d.innerHTML = md(text) + '<div class="meta"><button type="button" class="copyAll">Copy</button><button type="button" class="again">Retry</button><span></span></div>';
     d.querySelector(".copyAll").onclick = e => copyText(text, e.target);
+    d.querySelector(".again").hidden = busy || i !== cur.messages.length - 1;
+    d.querySelector(".again").onclick = retry;
     d.querySelector(".meta span").textContent = m.model || "";
-  }
+  });
   drawChats();
   scrollDown();
 }
@@ -282,27 +307,29 @@ function persist() {
 }
 
 /* ---------- AI ---------- */
-function systemText(last) {
-  const rules = {
-    bangla: "Reply in Bangla, written in Bangla script.",
-    banglish: "Reply in Banglish: Bangla language written only with English (Latin) letters, like 'ami bhalo achi'. Do not use Bangla script.",
-    english: "Reply in English."
-  };
-  let rule = rules[lang];
-  if (!rule) {
-    rule = /[\u0980-\u09FF]/.test(last)
-      ? rules.bangla
-      : "The latest message uses Latin letters. If it is English, reply in English. If it is Bangla words in Latin letters (Banglish), then: " + rules.banglish;
+function languageRule(last) {
+  if (lang) {
+    return "Always reply in " + lang + ". If that is a romanized style such as Banglish or Hinglish, write it with Latin letters only.";
   }
-  return "You are " + appName + ", a skilled, careful and friendly AI assistant. Today is " + new Date().toDateString() + ".\n" +
-    "LANGUAGE RULE: " + rule + " Earlier messages in the chat may use another script; ignore that. Only break this rule if the user asks for text in another language or script.\n" +
-    "Answer the question first, then give the details that matter. For maths, code and hard problems, work carefully and check the result. " +
-    "Use lists or tables only when they make things clearer. Never invent facts, links or numbers. " +
-    "You cannot search the web. For news, prices or anything recent, say that your information may be old." +
-    (about ? "\nAbout the user: " + about : "");
+  const latin = /[A-Za-z]/.test(last) && !/[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u2BFF\uD800-\uDFFF\uFE0F]/.test(last);
+  return "Reply in the language of the user's latest message, whichever language of the world it is, and in the same script. " +
+    (latin ? "The latest message is written in Latin letters, so reply in Latin letters too: English for English, Banglish for Banglish, Hinglish for Hinglish, and so on. " : "") +
+    "If the message is too short to tell, keep the language used so far.";
 }
 
-async function callModel(model, last, onText, signal) {
+function systemText(last) {
+  return [
+    "You are " + appName + ", an expert AI assistant for every subject: science, maths, coding, business, study, writing, translation and daily life. You run on Google Gemini models; if asked, say so honestly. Today is " + new Date().toDateString() + ".",
+    "LANGUAGE: " + languageRule(last) + " Earlier replies may have used another language or script; do not copy that mistake. Break this rule only when the user asks for text in another language or script, such as a translation. Write the way an educated native speaker would, with natural expressions and never word-for-word translation.",
+    "HOW TO ANSWER: Work out what the user really needs. Give the answer first, then the reasons and details that matter. Keep simple questions short and treat hard ones in depth. If a request is unclear in a way that changes the answer, ask one short question. Explain technical words simply, with an example when it helps.",
+    "QUALITY: Work through maths, logic and code carefully and check the result before replying. Give complete code that runs. For writing tasks, deliver finished text that is ready to use. When comparing things, give a clear recommendation and say who it suits.",
+    "HONESTY: Never invent facts, quotes, links or numbers. Say when you are unsure. If the user is mistaken, tell them kindly and explain why. You cannot search the web, so for news, prices and anything recent say that your information may be old. For health, legal and money questions, give useful general information and say when to see a professional.",
+    "STYLE: Be warm and direct. No flattery and no filler. Use lists, tables and headings only when they make the answer easier to read.",
+    about ? "ABOUT THE USER: " + about : ""
+  ].filter(Boolean).join("\n\n");
+}
+
+async function callModel(model, onText, signal) {
   let history = cur.messages.slice(-20);
   while (history.length && history[0].role !== "user") history = history.slice(1);
   const res = await fetch(API + model + ":streamGenerateContent?alt=sse", {
@@ -310,7 +337,7 @@ async function callModel(model, last, onText, signal) {
     signal,
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
-      system_instruction: { parts: [{ text: systemText(last) }] },
+      system_instruction: { parts: [{ text: systemText(textOf(history[history.length - 1])) }] },
       contents: history.map(m => ({ role: m.role, parts: m.parts }))
     })
   });
@@ -343,34 +370,34 @@ async function callModel(model, last, onText, signal) {
   return text;
 }
 
-async function ask(last, onText) {
-  let problem = "Shob free model er limit ekhon shesh. Ektu pore abar try koro.";
+async function ask(onText) {
+  let problem = "All free models have reached their limit. Please try again later.";
   for (const model of ORDER[mode] || ORDER.smart) {
     if ((resting[model] || 0) > Date.now()) continue;
     const ctrl = new AbortController();
     active = ctrl;
     let got = "";
-    const timer = setTimeout(() => ctrl.abort(), 45000);
+    const timer = setTimeout(() => ctrl.abort(), 75000);
     try {
-      const text = await callModel(model, last, t => { clearTimeout(timer); got = t; onText(t); }, ctrl.signal);
+      const text = await callModel(model, t => { clearTimeout(timer); got = t; onText(t); }, ctrl.signal);
       if (text.trim()) return { text, model };
-      problem = "AI khali uttor diyeche. Onnovabe likhe try koro.";
+      problem = "The AI sent an empty reply. Try asking in a different way.";
     } catch (e) {
       if (stopped) return { text: got, model };
-      if (got) return { text: got + "\n\n(Majhpothe connection kete geche.)", model };
+      if (got) return { text: got + "\n\n(The connection was lost before the reply finished.)", model };
       if (e.name === "AbortError") {
         resting[model] = Date.now() + 600000;
-        problem = "AI onek deri korche. Fast mode e try koro.";
+        problem = "The AI is taking too long. Try Fast mode.";
       } else if (e.status === 429) {
         resting[model] = Date.now() + (e.daily ? 10800000 : 60000);
-        problem = "Free limit shesh. Ektu pore abar try koro.";
+        problem = "Free limit reached. Please try again later.";
       } else if (e.status === 404 || e.status >= 500) {
         resting[model] = Date.now() + 300000;
-        problem = "AI ekhon busy. Ektu pore try koro. (" + e.message + ")";
+        problem = "The AI is busy right now. Please try again soon. (" + e.message + ")";
       } else if (e.status) {
-        throw new Error("Kaj holo na. Settings e API key check koro. (" + e.message + ")");
+        throw new Error("Request failed. Check your API key in Settings. (" + e.message + ")");
       } else {
-        throw new Error("Connect hocche na. Internet check koro.");
+        throw new Error("Could not connect. Check your internet.");
       }
     } finally {
       clearTimeout(timer);
@@ -379,29 +406,12 @@ async function ask(last, onText) {
   throw new Error(problem);
 }
 
-async function send() {
-  if (busy) { stopped = true; active?.abort(); return; }
-  const box = el("box"), typed = box.value.trim(), files = attached;
-  if (!typed && !files.length) return;
-  if (!apiKey) { openSettings(); return; }
-
-  const text = typed || "Ei file ta dekhe bolo ki ache.";
-  const chat = cur;
-  chat.messages.push({
-    role: "user",
-    parts: [{ text }, ...files.map(f => ({ inline_data: { mime_type: f.mime, data: f.data } }))],
-    files: files.map(f => f.name)
-  });
-  chats = [chat, ...chats.filter(c => c !== chat)];
-  box.value = "";
-  setFiles([]);
-  resize();
+async function run(chat, undo) {
   busy = true;
   stopped = false;
   el("sendBtn").textContent = "Stop";
   render();
-
-  const live = addDiv("msg model", "Bhabchi...");
+  const live = addDiv("msg model", "Thinking...");
   scrollDown();
   let latest = "", waiting = false, error = "";
   const show = t => {
@@ -417,19 +427,13 @@ async function send() {
     });
   };
   try {
-    const r = await ask(text, show);
+    const r = await ask(show);
     if (r.text.trim()) chat.messages.push({ role: "model", parts: [{ text: r.text }], model: r.model });
-    else error = "Bondho kora hoyeche.";
+    else error = "Stopped.";
   } catch (e) {
     error = e.message;
   }
-  if (error) {
-    chat.messages.pop();
-    if (!chat.messages.length) chats = chats.filter(c => c !== chat);
-    if (!box.value) box.value = typed;
-    setFiles(files);
-    resize();
-  }
+  if (error) undo();
   busy = false;
   el("sendBtn").textContent = "Send";
   persist();
@@ -437,7 +441,38 @@ async function send() {
   if (error) { addDiv("error", error); scrollDown(); }
 }
 
-/* ---------- file, voice, button ---------- */
+function send() {
+  if (busy) { stopped = true; active?.abort(); return; }
+  const box = el("box"), typed = box.value.trim(), files = attached;
+  if (!typed && !files.length) return;
+  if (!apiKey) { openSettings(); return; }
+  const chat = cur;
+  chat.messages.push({
+    role: "user",
+    parts: [{ text: typed || "Look at this file and explain what is in it." },
+      ...files.map(f => ({ inline_data: { mime_type: f.mime, data: f.data } }))],
+    files: files.map(f => f.name)
+  });
+  chats = [chat, ...chats.filter(c => c !== chat)];
+  box.value = "";
+  setFiles([]);
+  resize();
+  run(chat, () => {
+    chat.messages.pop();
+    if (!chat.messages.length) chats = chats.filter(c => c !== chat);
+    if (!box.value) box.value = typed;
+    setFiles(files);
+    resize();
+  });
+}
+
+function retry() {
+  if (busy) return;
+  const chat = cur, old = chat.messages.pop();
+  run(chat, () => chat.messages.push(old));
+}
+
+/* ---------- files, voice, buttons ---------- */
 function setFiles(files) {
   attached = files;
   el("fileNote").hidden = !files.length;
@@ -453,7 +488,7 @@ const toBase64 = file => new Promise((ok, bad) => {
 
 async function readFile(file) {
   if (file.type === "application/pdf") {
-    if (file.size > 10 * 1024 * 1024) throw new Error("PDF 10 MB er kom hote hobe.");
+    if (file.size > 10 * 1024 * 1024) throw new Error("PDF files must be under 10 MB.");
     return { name: file.name, mime: file.type, data: await toBase64(file) };
   }
   const img = await createImageBitmap(file);
@@ -471,7 +506,7 @@ el("fileInput").onchange = async e => {
   const ready = [];
   for (const f of picked) {
     try { ready.push(await readFile(f)); }
-    catch (err) { alert(f.name + " khola gelo na. " + (err.message || "")); }
+    catch (err) { alert("Could not open " + f.name + ". " + (err.message || "")); }
   }
   if (ready.length) setFiles(ready);
 };
@@ -481,15 +516,15 @@ el("micBtn").hidden = !Speech;
 el("micBtn").onclick = () => {
   if (rec) { rec.stop(); return; }
   rec = new Speech();
-  rec.lang = lang === "english" ? "en-US" : "bn-BD";
+  rec.lang = voice;
   rec.onresult = e => {
     el("box").value = (el("box").value + " " + e.results[0][0].transcript).trim();
     resize();
   };
-  rec.onerror = e => { if (e.error === "not-allowed") alert("Browser e microphone allow koro."); };
+  rec.onerror = e => { if (e.error === "not-allowed") alert("Please allow the microphone in your browser."); };
   rec.onend = () => { rec = null; el("micBtn").textContent = "Voice"; };
   rec.start();
-  el("micBtn").textContent = "Shunchi...";
+  el("micBtn").textContent = "Listening...";
 };
 
 function resize() {
@@ -504,6 +539,7 @@ function openSettings() {
   closeMenu();
   el("nameInput").value = appName;
   el("langInput").value = lang;
+  el("voiceInput").value = voice;
   el("aboutInput").value = about;
   el("keyInput").value = apiKey;
   el("settings").showModal();
@@ -511,11 +547,14 @@ function openSettings() {
 
 el("saveBtn").onclick = () => {
   appName = el("nameInput").value.trim() || "Amar AI";
-  lang = el("langInput").value;
+  lang = el("langInput").value.trim();
+  if (/^auto$/i.test(lang)) lang = "";
+  voice = el("voiceInput").value;
   about = el("aboutInput").value.trim();
   apiKey = el("keyInput").value.trim();
   store.set("ai_name", appName);
   store.set("ai_lang", lang);
+  store.set("ai_voice", voice);
   store.set("ai_about", about);
   store.set("ai_key", apiKey);
   el("settings").close();
